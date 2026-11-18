@@ -148,6 +148,7 @@
         .auth-box { background: white; padding: 2rem; border-radius: 12px; border: 1px solid #ddd; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
 
         @media print {
+            .hide-empty-print { display: none !important; }
             body * { display: none !important; }
             #printWarehouseInvoiceModal.active, #printWarehouseInvoiceModal.active *,
             #printInvoiceModal.active, #printInvoiceModal.active *,
@@ -507,11 +508,27 @@
                     </div>
                     <div style="width: 48%;">
                         <p style="font-weight: bold; font-size: 0.85rem;">Bill to:</p>
-                        <p id="invClientName" style="font-weight: bold; font-size: 0.95rem;">---</p>
-                        <p id="invClientRegRow">Registr No. <span id="invClientReg">---</span></p>
-                        <p id="invClientLicenseRow">Main License No. <span id="invClientLicense">---</span></p>
-                        <p id="invClientDcciRow">DCCI No. <span id="invClientDcci">---</span></p>
-                        <p id="invClientAddressRow">Address: <span id="invClientAddress">---</span></p>
+                        <p id="invClientNameRow" style="font-weight: bold; font-size: 0.95rem; display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span id="invClientName" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;" title="Можно отредактировать перед печатью">---</span>
+                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('invClientName', 'en')" title="Перевести имя на английский">🌐 EN</button>
+                        </p>
+                        <p id="invClientRegRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span>Registr No.</span> 
+                            <span id="invClientReg" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;">---</span>
+                        </p>
+                        <p id="invClientLicenseRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span>Main License No.</span> 
+                            <span id="invClientLicense" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;">---</span>
+                        </p>
+                        <p id="invClientDcciRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span>DCCI No.</span> 
+                            <span id="invClientDcci" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;">---</span>
+                        </p>
+                        <p id="invClientAddressRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span>Address:</span>
+                            <span id="invClientAddress" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;" title="Можно отредактировать перед печатью">---</span>
+                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('invClientAddress', 'en')" title="Перевести адрес на английский">🌐 EN</button>
+                        </p>
                     </div>
                 </div>
 
@@ -557,6 +574,10 @@
                     <tbody id="invItemsTableBody"></tbody>
                 </table>
 
+                <div style="margin-top:0.5rem; font-size:0.85rem; padding-bottom: 0.5rem;">
+                    <div contenteditable="true" style="outline:none; border-bottom:1px dashed #ccc; min-height:1.5rem; width:100%;" title="Кликните, чтобы ввести примечание или текст"></div>
+                </div>
+
                 <div style="display:flex; justify-content:space-between; margin-top:3rem; font-size:0.9rem; page-break-inside: avoid;">
                     <div><p>Director</p></div>
                     <div style="text-align:right;"><p>Armen Aghababyan</p></div>
@@ -597,11 +618,27 @@
                     </div>
                     <div style="width: 48%;">
                         <p style="font-weight: bold; font-size: 0.85rem;">Покупатель (Получатель):</p>
-                        <p id="st1InvClientName" style="font-weight: bold; font-size: 0.95rem;">---</p>
-                        <p id="st1InvClientRegRow">Регистрационный №: <span id="st1InvClientReg">---</span></p>
-                        <p id="st1InvClientLicenseRow">Лицензия №: <span id="st1InvClientLicense">---</span></p>
-                        <p id="st1InvClientDcciRow">Таможенный код: <span id="st1InvClientDcci">---</span></p>
-                        <p id="st1InvClientAddressRow">Адрес: <span id="st1InvClientAddress">---</span></p>
+                        <p id="st1InvClientNameRow" style="font-weight: bold; font-size: 0.95rem; display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span id="st1InvClientName" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;" title="Можно отредактировать перед печатью">---</span>
+                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('st1InvClientName', 'ru')" title="Перевести имя на русский">🌐 RU</button>
+                        </p>
+                        <p id="st1InvClientRegRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span>Регистрационный №:</span> 
+                            <span id="st1InvClientReg" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;">---</span>
+                        </p>
+                        <p id="st1InvClientLicenseRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span>Лицензия №:</span> 
+                            <span id="st1InvClientLicense" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;">---</span>
+                        </p>
+                        <p id="st1InvClientDcciRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span>Таможенный код:</span> 
+                            <span id="st1InvClientDcci" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;">---</span>
+                        </p>
+                        <p id="st1InvClientAddressRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
+                            <span>Адрес:</span>
+                            <span id="st1InvClientAddress" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;" title="Можно отредактировать перед печатью">---</span>
+                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('st1InvClientAddress', 'ru')" title="Перевести адрес на русский">🌐 RU</button>
+                        </p>
                     </div>
                 </div>
 
@@ -647,6 +684,10 @@
                     </thead>
                     <tbody id="st1InvItemsTableBody"></tbody>
                 </table>
+
+                <div style="margin-top:0.5rem; font-size:0.85rem; padding-bottom: 0.5rem;">
+                    <div contenteditable="true" style="outline:none; border-bottom:1px dashed #ccc; min-height:1.5rem; width:100%;" title="Кликните, чтобы ввести примечание или текст"></div>
+                </div>
 
                 <div style="display:flex; justify-content:space-between; margin-top:3rem; font-size:0.9rem; page-break-inside: avoid;">
                     <div><p>Директор: Армен Агабабян</p></div>
@@ -1832,7 +1873,7 @@
 
             activeOrderItems.forEach((item, idx) => {
                 let totalPieces = item.packs * (item.pcsPerPack || 15);
-                let s = totalPieces * item.price;
+                let s = item.currency === 'AMD' ? (item.packs * item.price) : (totalPieces * item.price);
                 if (item.currency === 'EUR') {
                     sumTotalEur += s;
                     hasEur = true;
@@ -1898,7 +1939,11 @@
             const editingId = document.getElementById('editingOrderId').value;
             const orderId = editingId || 'ORD-' + Date.now().toString().slice(-6);
 
-            let totalPriceCalc = activeOrderItems.reduce((acc, i) => acc + (i.packs * (i.pcsPerPack || 15) * i.price), 0);
+            let totalPriceCalc = activeOrderItems.reduce((acc, i) => {
+                const pcs = i.pcsPerPack || 15;
+                const cost = i.currency === 'AMD' ? (i.packs * i.price) : (i.packs * pcs * i.price);
+                return acc + cost;
+            }, 0);
             
             db.ref('orders/' + orderId).set({
                 id: orderId, 
@@ -2036,23 +2081,25 @@
 
             document.getElementById('customInvNumber').value = order.id;
             document.getElementById('customInvDate').value = order.date;
-            document.getElementById('invClientName').innerText = order.clientName;
-            
-            const setClientField = (rowId, valId, val) => {
+            const setClientField = (valId, val) => {
                 const cleanVal = (val || '').trim();
-                const rowEl = document.getElementById(rowId);
                 const valEl = document.getElementById(valId);
-                if (cleanVal && cleanVal !== '---' && cleanVal !== '-') {
-                    if (valEl) valEl.innerText = cleanVal;
-                    if (rowEl) rowEl.style.display = 'block';
-                } else {
-                    if (rowEl) rowEl.style.display = 'none';
+                if (valEl) {
+                    valEl.innerText = cleanVal || '---';
+                    checkEmptyPrint(valEl);
                 }
             };
-            setClientField('invClientRegRow', 'invClientReg', client ? client.regNo : '');
-            setClientField('invClientLicenseRow', 'invClientLicense', client ? client.license : '');
-            setClientField('invClientDcciRow', 'invClientDcci', client ? client.dcci : '');
-            setClientField('invClientAddressRow', 'invClientAddress', client ? client.address : '');
+            
+            const nameEl = document.getElementById('invClientName');
+            if (nameEl) {
+                nameEl.innerText = order.clientName || '---';
+                checkEmptyPrint(nameEl);
+            }
+            
+            setClientField('invClientReg', client ? client.regNo : '');
+            setClientField('invClientLicense', client ? client.license : '');
+            setClientField('invClientDcci', client ? client.dcci : '');
+            setClientField('invClientAddress', client ? client.address : '');
             
             let totalAmountUsd = 0;
             let totalAmountAmd = 0;
@@ -2097,7 +2144,7 @@
                     }
                 }
 
-                let sum = totalPieces * pricePerPcs;
+                let sum = currency === 'AMD' ? (item.packs * pricePerPcs) : (totalPieces * pricePerPcs);
                 if (currency === 'EUR') {
                     totalAmountEur += sum;
                 } else if (currency === 'USD') {
@@ -2161,23 +2208,25 @@
 
             document.getElementById('st1InvOrderId').innerText = order.id;
             document.getElementById('st1InvOrderDate').innerText = order.date;
-            document.getElementById('st1InvClientName').innerText = order.clientName;
-            
-            const setSt1ClientField = (rowId, valId, val) => {
+            const setSt1ClientField = (valId, val) => {
                 const cleanVal = (val || '').trim();
-                const rowEl = document.getElementById(rowId);
                 const valEl = document.getElementById(valId);
-                if (cleanVal && cleanVal !== '---' && cleanVal !== '-') {
-                    if (valEl) valEl.innerText = cleanVal;
-                    if (rowEl) rowEl.style.display = 'block';
-                } else {
-                    if (rowEl) rowEl.style.display = 'none';
+                if (valEl) {
+                    valEl.innerText = cleanVal || '---';
+                    checkEmptyPrint(valEl);
                 }
             };
-            setSt1ClientField('st1InvClientRegRow', 'st1InvClientReg', client ? client.regNo : '');
-            setSt1ClientField('st1InvClientLicenseRow', 'st1InvClientLicense', client ? client.license : '');
-            setSt1ClientField('st1InvClientDcciRow', 'st1InvClientDcci', client ? client.dcci : '');
-            setSt1ClientField('st1InvClientAddressRow', 'st1InvClientAddress', client ? client.address : '');
+            
+            const st1NameEl = document.getElementById('st1InvClientName');
+            if (st1NameEl) {
+                st1NameEl.innerText = order.clientName || '---';
+                checkEmptyPrint(st1NameEl);
+            }
+            
+            setSt1ClientField('st1InvClientReg', client ? client.regNo : '');
+            setSt1ClientField('st1InvClientLicense', client ? client.license : '');
+            setSt1ClientField('st1InvClientDcci', client ? client.dcci : '');
+            setSt1ClientField('st1InvClientAddress', client ? client.address : '');
             
             let totalAmountUsd = 0;
             let totalAmountAmd = 0;
@@ -2222,7 +2271,7 @@
                     }
                 }
 
-                let sum = totalPieces * pricePerPcs;
+                let sum = currency === 'AMD' ? (item.packs * pricePerPcs) : (totalPieces * pricePerPcs);
                 if (currency === 'EUR') {
                     totalAmountEur += sum;
                 } else if (currency === 'USD') {
@@ -3148,8 +3197,8 @@
                     orderPieces += pieces;
 
                     const price = Number(item.price || 0);
-                    const cost = pieces * price;
                     const curr = item.currency || 'AMD';
+                    const cost = curr === 'AMD' ? (packs * price) : (pieces * price);
 
                     if (curr === 'EUR') { sumEur += cost; hasEur = true; }
                     else if (curr === 'USD') { sumUsd += cost; hasUsd = true; }
@@ -3167,7 +3216,10 @@
                 if ((o.items || []).length > 0) {
                     let oSumAmd = 0, oSumUsd = 0, oSumEur = 0;
                     (o.items || []).forEach(i => {
-                        let cst = Number(i.packs || 0) * Number(i.pcsPerPack || 15) * Number(i.price || 0);
+                        const pcks = Number(i.packs || 0);
+                        const pcs = Number(i.pcsPerPack || 15);
+                        const prc = Number(i.price || 0);
+                        let cst = i.currency === 'AMD' ? (pcks * prc) : (pcks * pcs * prc);
                         if (i.currency === 'EUR') oSumEur += cst;
                         else if (i.currency === 'USD') oSumUsd += cst;
                         else oSumAmd += cst;
@@ -3243,7 +3295,8 @@
                     const pcsPerPack = Number(item.pcsPerPack || 15);
                     const pieces = packs * pcsPerPack;
                     const price = Number(item.price || 0);
-                    const cost = pieces * price;
+                    const curr = item.currency || 'AMD';
+                    const cost = curr === 'AMD' ? (packs * price) : (pieces * price);
                     grandTotalPacks += packs;
                     grandTotalPieces += pieces;
 
@@ -3425,6 +3478,134 @@
                 alert('Параметры и вес коробки успешно сохранены!');
                 closeBoxSettingsModal();
             }).catch(err => alert('Ошибка сохранения: ' + err.message));
+        };
+
+            // --- ПЕРЕВОД АДРЕСА КЛИЕНТА В ПЕЧАТНОЙ ФОРМЕ ИНВОЙСА ---
+        window.translateInvoiceText = async function(spanId, targetLang) {
+            const el = document.getElementById(spanId);
+            if (!el) return;
+            const originalText = (el.innerText || '').trim();
+            if (!originalText || originalText === '---') return;
+
+            const btn = el.parentElement ? el.parentElement.querySelector('button') : null;
+            const prevBtnText = btn ? btn.innerText : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = '⏳...';
+            }
+
+            try {
+                // Бесплатный запрос к API переводчика
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(originalText)}`;
+                const res = await fetch(url);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data[0]) {
+                        const translated = data[0].map(item => item[0]).join('');
+                        if (translated && translated.trim()) {
+                            el.innerText = translated.trim();
+                            if (btn) { btn.disabled = false; btn.innerText = prevBtnText; }
+                            return;
+                        }
+                    }
+                }
+                throw new Error('Network fallback');
+            } catch (err) {
+                // Резервный офлайн-перевод/транслитерация ключевых адресных слов
+                el.innerText = offlineTranslateAddress(originalText, targetLang);
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = prevBtnText;
+            }
+        };
+
+        function offlineTranslateAddress(text, targetLang) {
+            let res = text;
+            if (targetLang === 'ru') {
+                const dictEnRu = [
+                    [/\bThe Netherlands\b/gi, 'Нидерланды'],
+                    [/\bNetherlands\b/gi, 'Нидерланды'],
+                    [/\bKazakhstan\b/gi, 'Казахстан'],
+                    [/\bArmenia\b/gi, 'Армения'],
+                    [/\bRussia\b/gi, 'Россия'],
+                    [/\bStreet\b/gi, 'ул.'],
+                    [/\bStr\.\b/gi, 'ул.'],
+                    [/\bAvenue\b/gi, 'пр-т'],
+                    [/\bAve\.\b/gi, 'пр-т'],
+                    [/\bBuilding\b/gi, 'зд.'],
+                    [/\bBldg\.\b/gi, 'зд.'],
+                    [/\bOffice\b/gi, 'офис'],
+                    [/\bAlmaty\b/gi, 'Алматы'],
+                    [/\bAstana\b/gi, 'Астана'],
+                    [/\bYerevan\b/gi, 'Ереван'],
+                    [/\bMoscow\b/gi, 'Москва']
+                ];
+                dictEnRu.forEach(([regex, rep]) => { res = res.replace(regex, rep); });
+                // Транслитерация оставшейся латиницы в кириллицу
+                const map = {
+                    'shch':'щ','sch':'щ','yo':'ё','zh':'ж','kh':'х','ts':'ц','ch':'ч','sh':'ш','yu':'ю','ya':'я',
+                    'a':'а','b':'б','v':'в','g':'г','d':'д','e':'е','z':'з','i':'и','y':'й','k':'к','l':'л',
+                    'm':'м','n':'н','o':'о','p':'п','r':'р','s':'с','t':'т','u':'у','f':'ф','h':'х','c':'к',
+                    'w':'в','x':'кс','q':'к','j':'дж'
+                };
+                res = res.replace(/[A-Za-z]+/g, word => {
+                    let w = word.toLowerCase();
+                    for (let [k, v] of Object.entries(map)) {
+                        w = w.split(k).join(v);
+                    }
+                    return word[0] === word[0].toUpperCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+                });
+            } else {
+                const dictRuEn = [
+                    [/\bНидерланды\b/gi, 'The Netherlands'],
+                    [/\bКазахстан\b/gi, 'Kazakhstan'],
+                    [/\bАрмения\b/gi, 'Armenia'],
+                    [/\bРоссия\b/gi, 'Russia'],
+                    [/\bул\.\s*/gi, 'St. '],
+                    [/\bулица\s*/gi, 'St. '],
+                    [/\bпр-т\s*/gi, 'Ave. '],
+                    [/\bпроспект\s*/gi, 'Ave. '],
+                    [/\bд\.\s*/gi, 'bldg. '],
+                    [/\bдом\s*/gi, 'bldg. '],
+                    [/\bг\.\s*/gi, ''],
+                    [/\bгород\s*/gi, ''],
+                    [/\bАлматы\b/gi, 'Almaty'],
+                    [/\bАстана\b/gi, 'Astana'],
+                    [/\bЕреван\b/gi, 'Yerevan'],
+                    [/\bМосква\b/gi, 'Moscow']
+                ];
+                dictRuEn.forEach(([regex, rep]) => { res = res.replace(regex, rep); });
+                const mapRu = {
+                    'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y',
+                    'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f',
+                    'х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'
+                };
+                res = res.replace(/[А-Яа-яЁё]+/g, word => {
+                    let out = '';
+                    for (let ch of word) {
+                        let low = ch.toLowerCase();
+                        let tr = mapRu[low] !== undefined ? mapRu[low] : ch;
+                        out += (ch !== low && tr) ? tr.charAt(0).toUpperCase() + tr.slice(1) : tr;
+                    }
+                    return out;
+                });
+            }
+            return res;
+        }
+
+    
+        window.checkEmptyPrint = function(el) {
+            const row = el.closest('p');
+            if (row) {
+                const text = (el.innerText || '').trim();
+                if (!text || text === '---' || text === '-') {
+                    row.classList.add('hide-empty-print');
+                } else {
+                    row.classList.remove('hide-empty-print');
+                }
+            }
         };
 
     </script>
