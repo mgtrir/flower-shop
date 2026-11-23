@@ -149,6 +149,16 @@
 
         @media print {
             .hide-empty-print { display: none !important; }
+            #invoiceContent input, #st1InvoiceContent input {
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            #invoiceContent [contenteditable], #st1InvoiceContent [contenteditable] {
+                border-bottom-color: transparent !important;
+                outline: none !important;
+            }
             body * { display: none !important; }
             #printWarehouseInvoiceModal.active, #printWarehouseInvoiceModal.active *,
             #printInvoiceModal.active, #printInvoiceModal.active *,
@@ -367,6 +377,10 @@
                             <option value="Отменен">Отменен</option>
                         </select>
                     </div>
+                    <div class="form-group" style="max-width:130px;">
+                        <label>Коробок (шт.)</label>
+                        <input type="number" id="orderTotalBoxesInput" class="form-control" min="0" placeholder="Авто">
+                    </div>
                 </div>
 
                 <div style="background:#f8fafc; padding:1rem; border-radius:8px; margin-bottom:1rem; border:1px solid #cbd5e1;">
@@ -486,7 +500,7 @@
     <div class="modal" id="printInvoiceModal">
         <div class="modal-content" style="max-width: 780px; padding: 2rem; background: #fff;">
             
-            <div id="invoiceContent" style="color:#000; font-size: 0.9rem;">
+            <div id="invoiceContent" contenteditable="true" spellcheck="false" style="color:#000; font-size: 0.9rem; outline:none;">
                 <div style="margin-bottom:0.8rem; border-bottom: 1px solid #ccc; padding-bottom: 8px;">
                     <h2 style="font-size: 1.6rem; font-weight: bold; margin: 0; color: #000; letter-spacing: 0.5px;">INVOICE</h2>
                 </div>
@@ -510,7 +524,7 @@
                         <p style="font-weight: bold; font-size: 0.85rem;">Bill to:</p>
                         <p id="invClientNameRow" style="font-weight: bold; font-size: 0.95rem; display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
                             <span id="invClientName" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;" title="Можно отредактировать перед печатью">---</span>
-                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('invClientName', 'en')" title="Перевести имя на английский">🌐 EN</button>
+                            <button type="button" contenteditable="false" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('invClientName', 'en')" title="Перевести имя на английский">🌐 EN</button>
                         </p>
                         <p id="invClientRegRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
                             <span>Registr No.</span> 
@@ -527,7 +541,7 @@
                         <p id="invClientAddressRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
                             <span>Address:</span>
                             <span id="invClientAddress" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;" title="Можно отредактировать перед печатью">---</span>
-                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('invClientAddress', 'en')" title="Перевести адрес на английский">🌐 EN</button>
+                            <button type="button" contenteditable="false" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('invClientAddress', 'en')" title="Перевести адрес на английский">🌐 EN</button>
                         </p>
                     </div>
                 </div>
@@ -596,7 +610,7 @@
         <div class="modal-content" style="max-width: 780px; padding: 2rem; background: #fff;">
 
             
-            <div id="st1InvoiceContent" style="color:#000; font-size: 0.9rem;">
+            <div id="st1InvoiceContent" contenteditable="true" spellcheck="false" style="color:#000; font-size: 0.9rem; outline:none;">
                 <div style="margin-bottom:0.8rem; border-bottom: 1px solid #ccc; padding-bottom: 8px;">
                     <h2 style="font-size: 1.6rem; font-weight: bold; margin: 0; color: #000; letter-spacing: 0.5px;">ИНВОЙС</h2>
                 </div>
@@ -620,7 +634,7 @@
                         <p style="font-weight: bold; font-size: 0.85rem;">Покупатель (Получатель):</p>
                         <p id="st1InvClientNameRow" style="font-weight: bold; font-size: 0.95rem; display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
                             <span id="st1InvClientName" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;" title="Можно отредактировать перед печатью">---</span>
-                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('st1InvClientName', 'ru')" title="Перевести имя на русский">🌐 RU</button>
+                            <button type="button" contenteditable="false" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('st1InvClientName', 'ru')" title="Перевести имя на русский">🌐 RU</button>
                         </p>
                         <p id="st1InvClientRegRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
                             <span>Регистрационный №:</span> 
@@ -637,7 +651,7 @@
                         <p id="st1InvClientAddressRow" style="display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;">
                             <span>Адрес:</span>
                             <span id="st1InvClientAddress" contenteditable="true" oninput="checkEmptyPrint(this)" style="outline:none; border-bottom:1px dashed transparent; min-width:80px; flex:1;" title="Можно отредактировать перед печатью">---</span>
-                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('st1InvClientAddress', 'ru')" title="Перевести адрес на русский">🌐 RU</button>
+                            <button type="button" contenteditable="false" class="btn btn-outline btn-sm no-print" style="padding:1px 6px; font-size:0.75rem;" onclick="translateInvoiceText('st1InvClientAddress', 'ru')" title="Перевести адрес на русский">🌐 RU</button>
                         </p>
                     </div>
                 </div>
@@ -1062,7 +1076,11 @@
         <div class="modal-content" style="max-width: 1100px;">
             <div class="modal-header">
                 <h2>📋 История Заказов и Экспортных Сделок</h2>
-                <div style="display:flex; gap:8px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <label class="btn btn-success btn-sm" style="margin:0; cursor:pointer;" title="Загрузить заказ из Excel-файла (Список для инвойса / По коробкам)">
+                        📥 Загрузить продажу из Excel
+                        <input type="file" id="orderExcelFileInput" accept=".xlsx, .xls, .csv" style="display:none;" onchange="importOrderFromExcel(event)">
+                    </label>
                     <button class="btn btn-dark btn-sm" onclick="exportOrdersExcel()">📊 Выгрузить заказы в Excel</button>
                     <button class="close-btn" onclick="closeOrdersModal()">&times;</button>
                 </div>
@@ -1351,6 +1369,8 @@
         let currentProcurementItems = [];
         let cart = {};
         let activeOrderItems = [];
+        let activeOrderBoxPacking = null;
+        let isOrderImportedFromExcel = false;
 
         try {
             const savedCart = localStorage.getItem('rosegarden_cart');
@@ -1603,7 +1623,7 @@
                                 let image = `for_crm/${flowerName}.jpg`;
 
                                 flowers.push({
-                                    id: 'FLW-' + Date.now() + '-' + Math.floor(Math.random()*1000),
+                                    id: 'FLW-' + Date.now() + '-' + Math.random().toString(36).substring(2, 9),
                                     name: flowerName, 
                                     category: category, 
                                     size: item.size,
@@ -1625,6 +1645,7 @@
         db.ref('inventory').on('value', (snapshot) => {
             const data = snapshot.val();
             flowers = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : [];
+            healDuplicateIds(flowers);
             try { localStorage.setItem('rosegarden_cached_flowers', JSON.stringify(flowers)); } catch(e) {}
             renderNameFilterChips();
             renderCatalog();
@@ -1795,6 +1816,9 @@
             document.getElementById('saveOrderModal').classList.add('active');
             document.getElementById('orderModalTitle').innerText = '💾 Оформление Продажи';
             document.getElementById('editingOrderId').value = '';
+            document.getElementById('orderTotalBoxesInput').value = '';
+            activeOrderBoxPacking = null;
+            isOrderImportedFromExcel = false;
             
             activeOrderItems = Object.values(cart).map(i => {
                 let f = flowers.find(fl => fl.id === i.flowerId);
@@ -1945,7 +1969,8 @@
                 return acc + cost;
             }, 0);
             
-            db.ref('orders/' + orderId).set({
+            const boxesInputVal = parseInt(document.getElementById('orderTotalBoxesInput')?.value, 10) || 0;
+            const orderPayload = {
                 id: orderId, 
                 clientId: client.id, 
                 clientName: client.name, 
@@ -1954,9 +1979,15 @@
                 totalPrice: totalPriceCalc, 
                 status: document.getElementById('orderStatusSelect').value, 
                 items: activeOrderItems
-            });
+            };
+            if (boxesInputVal > 0) orderPayload.totalBoxes = boxesInputVal;
+            if (activeOrderBoxPacking && activeOrderBoxPacking.length > 0) orderPayload.boxPacking = activeOrderBoxPacking;
 
-            if (!editingId) clearCart();
+            db.ref('orders/' + orderId).set(orderPayload);
+
+            if (!editingId && !isOrderImportedFromExcel) clearCart();
+            isOrderImportedFromExcel = false;
+            activeOrderBoxPacking = null;
             closeSaveOrderModal();
             alert('Сохранено!');
         };
@@ -1968,6 +1999,9 @@
             document.getElementById('orderModalTitle').innerText = '✏️ Редактирование ' + order.id;
             document.getElementById('editingOrderId').value = order.id;
             document.getElementById('orderStatusSelect').value = order.status || 'Новый';
+            document.getElementById('orderTotalBoxesInput').value = order.totalBoxes || '';
+            activeOrderBoxPacking = order.boxPacking ? JSON.parse(JSON.stringify(order.boxPacking)) : null;
+            isOrderImportedFromExcel = false;
             loadClientsIntoSelect(order.clientId);
             activeOrderItems = JSON.parse(JSON.stringify(order.items || []));
             renderCheckoutItemsTable();
@@ -2105,7 +2139,7 @@
             let totalAmountAmd = 0;
             let totalAmountEur = 0;
             let totalUnits = 0;
-            let totalBoxes = order.items.length;
+            let totalBoxes = Number(order.totalBoxes) > 0 ? Number(order.totalBoxes) : order.items.length;
 
             const tbody = document.getElementById('invItemsTableBody');
             tbody.innerHTML = '';
@@ -2232,7 +2266,7 @@
             let totalAmountAmd = 0;
             let totalAmountEur = 0;
             let totalUnits = 0;
-            let totalBoxes = order.items.length;
+            let totalBoxes = Number(order.totalBoxes) > 0 ? Number(order.totalBoxes) : order.items.length;
 
             const tbody = document.getElementById('st1InvItemsTableBody');
             tbody.innerHTML = '';
@@ -2437,21 +2471,35 @@
             const tbody = document.getElementById('packItemsTableBody');
             tbody.innerHTML = '';
             let total = 0;
-            order.items.forEach((item, idx) => {
-                total += item.packs;
-                tbody.innerHTML += `
-                    <tr>
-                        <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">Box №${idx+1}</td>
-                        <td style="border:1px solid #cbd5e1; padding:4px;">${item.name} (${item.size})</td>
-                        <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${item.packs} packs</td>
-                        <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">Packed</td>
-                    </tr>
-                `;
-            });
+            if (order.boxPacking && order.boxPacking.length > 0) {
+                order.boxPacking.forEach(bp => {
+                    total += Number(bp.packs || 0);
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">Box №${bp.box}</td>
+                            <td style="border:1px solid #cbd5e1; padding:4px;">${bp.name} (${bp.size})</td>
+                            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${bp.packs} packs</td>
+                            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">Packed</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                order.items.forEach((item, idx) => {
+                    total += Number(item.packs || 0);
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">Box №${idx+1}</td>
+                            <td style="border:1px solid #cbd5e1; padding:4px;">${item.name} (${item.size})</td>
+                            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${item.packs} packs</td>
+                            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">Packed</td>
+                        </tr>
+                    `;
+                });
+            }
             document.getElementById('packTotalPacks').innerText = total;
-            document.getElementById('packTotalBoxes').innerText = order.items.length;
-            document.getElementById('packBoxDimensions').innerText = '130 × 40 × 28 cm';
-            document.getElementById('packBoxWeight').innerText = '2.8 kg';
+            document.getElementById('packTotalBoxes').innerText = Number(order.totalBoxes) > 0 ? Number(order.totalBoxes) : order.items.length;
+            document.getElementById('packBoxDimensions').innerText = `${currentBoxSettings.length || 130} × ${currentBoxSettings.width || 40} × ${currentBoxSettings.height || 28} cm`;
+            document.getElementById('packBoxWeight').innerText = `${currentBoxSettings.weightKg || 2.8} kg`;
             document.getElementById('printPackingModal').classList.add('active');
         };
         window.closePackingModal = function() { document.getElementById('printPackingModal').classList.remove('active'); };
@@ -3065,7 +3113,7 @@
 
         window.handleFlowerFormSubmit = function(e) {
             e.preventDefault();
-            const id = document.getElementById('editItemId').value || 'FLW-' + Date.now();
+            const id = document.getElementById('editItemId').value || 'FLW-' + Date.now() + '-' + Math.random().toString(36).substring(2, 9);
             const pcs = Number(document.getElementById('flowerPcsPerPack').value || 15);
             const wPiece = Number(document.getElementById('flowerWeightPiece').value || 0);
             const wPack = Number(document.getElementById('flowerWeightPack').value || 0);
@@ -3606,6 +3654,240 @@
                     row.classList.remove('hide-empty-print');
                 }
             }
+        };
+
+    
+        // Самовосстановление базы при дублях ID (побочный эффект Excel импорта)
+        function healDuplicateIds(flowersArray) {
+            let changed = false;
+            const seenIds = new Set();
+            flowersArray.forEach(f => {
+                if (!f.id || seenIds.has(f.id)) {
+                    f.id = 'FLW-' + Date.now() + '-' + Math.random().toString(36).substring(2, 9);
+                    changed = true;
+                }
+                seenIds.add(f.id);
+            });
+            if (changed) {
+                console.log("🛠 База данных исправлена: устранены дубликаты ID сортов.");
+                db.ref('inventory').set(flowersArray);
+            }
+        }
+
+    
+        // --- ЗАГРУЗКА ПРОДАЖИ (ЗАКАЗА) ИЗ EXCEL (Список для инвойса / По коробкам) ---
+        window.importOrderFromExcel = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    const normalizeSize = (val) => {
+                        const num = String(val || '').replace(/[^0-9]/g, '');
+                        return num ? (num + ' см') : '60 см';
+                    };
+
+                    const normalizeCategory = (val) => {
+                        const s = String(val || '').toLowerCase();
+                        if (s.includes('куст') || s.includes('spray')) return 'Кустовая';
+                        if (s.includes('экскл') || s.includes('excl')) return 'Эксклюзивная';
+                        return 'Одноголовая';
+                    };
+
+                    const findColIdx = (headerRow, keywords) => {
+                        for (let i = 0; i < headerRow.length; i++) {
+                            const cell = String(headerRow[i] || '').toLowerCase().trim();
+                            if (keywords.some(k => cell.includes(k))) return i;
+                        }
+                        return -1;
+                    };
+
+                    // 1. Сначала пробуем найти лист "По коробкам" для получения точного числа коробок и упаковочного листа
+                    let parsedBoxPacking = [];
+                    let detectedTotalBoxes = 0;
+                    const boxSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('короб') || n.toLowerCase().includes('box'));
+                    if (boxSheetName) {
+                        const bRows = XLSX.utils.sheet_to_json(workbook.Sheets[boxSheetName], { header: 1, defval: "" });
+                        let bHeaderIdx = -1;
+                        for (let r = 0; r < Math.min(10, bRows.length); r++) {
+                            const rowStr = bRows[r].map(c => String(c || '').toLowerCase()).join(' ');
+                            if ((rowStr.includes('коробк') || rowStr.includes('box')) && (rowStr.includes('сорт') || rowStr.includes('variety'))) {
+                                bHeaderIdx = r;
+                                break;
+                            }
+                        }
+                        if (bHeaderIdx >= 0) {
+                            const hdr = bRows[bHeaderIdx];
+                            const colBox = findColIdx(hdr, ['короб', 'box']);
+                            const colName = findColIdx(hdr, ['сорт', 'variety', 'наименован']);
+                            const colCat = findColIdx(hdr, ['тип', 'вид', 'катег']);
+                            const colSize = findColIdx(hdr, ['ростовк', 'размер', 'см', 'size']);
+                            const colPacks = findColIdx(hdr, ['пачек', 'пач', 'pack']);
+                            const colPcs = findColIdx(hdr, ['шт./пач', 'шт. в пач', 'шт/пач', 'pcs']);
+
+                            for (let r = bHeaderIdx + 1; r < bRows.length; r++) {
+                                const row = bRows[r];
+                                const boxVal = String(row[colBox] || '').trim();
+                                const nameVal = String(row[colName] || '').trim();
+                                if (!nameVal || boxVal.toLowerCase().includes('итого') || nameVal.toLowerCase().includes('всего')) continue;
+                                const boxNum = parseInt(boxVal, 10);
+                                const packsVal = parseInt(row[colPacks], 10) || 0;
+                                if (!boxNum || packsVal <= 0) continue;
+
+                                if (boxNum > detectedTotalBoxes) detectedTotalBoxes = boxNum;
+                                const catVal = colCat >= 0 ? normalizeCategory(row[colCat]) : 'Одноголовая';
+                                const sizeVal = colSize >= 0 ? normalizeSize(row[colSize]) : '60 см';
+                                const pcsVal = colPcs >= 0 ? (parseInt(row[colPcs], 10) || (catVal === 'Одноголовая' ? 15 : 10)) : (catVal === 'Одноголовая' ? 15 : 10);
+
+                                parsedBoxPacking.push({
+                                    box: boxNum,
+                                    name: nameVal,
+                                    category: catVal,
+                                    size: sizeVal,
+                                    packs: packsVal,
+                                    pcsPerPack: pcsVal
+                                });
+                            }
+                        }
+                    }
+
+                    // 2. Ищем основной лист для инвойса ("Список для инвойса" или первый подходящий лист)
+                    let invSheetName = workbook.SheetNames.find(n =>
+                        n.toLowerCase().includes('инвойс') ||
+                        n.toLowerCase().includes('invoice') ||
+                        n.toLowerCase().includes('список') ||
+                        n.toLowerCase().includes('заказ')
+                    ) || workbook.SheetNames[0];
+
+                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[invSheetName], { header: 1, defval: "" });
+                    if (rows.length === 0) return alert('Выбранный Excel-файл пуст!');
+
+                    // Ищем строку заголовков таблицы
+                    let headerRowIdx = -1;
+                    for (let r = 0; r < Math.min(15, rows.length); r++) {
+                        const rowStr = rows[r].map(c => String(c || '').toLowerCase()).join(' ');
+                        if ((rowStr.includes('сорт') || rowStr.includes('variety') || rowStr.includes('наименован')) &&
+                            (rowStr.includes('пач') || rowStr.includes('pack') || rowStr.includes('кол'))) {
+                            headerRowIdx = r;
+                            break;
+                        }
+                    }
+
+                    // Если в первом листе нет таблицы сортов, но удалось разобрать лист "По коробкам" — сгруппируем из него
+                    let parsedItems = [];
+
+                    if (headerRowIdx >= 0) {
+                        const hdr = rows[headerRowIdx];
+                        const colName = findColIdx(hdr, ['сорт', 'variety', 'наименован']);
+                        const colCat = findColIdx(hdr, ['тип', 'вид', 'катег', 'type']);
+                        const colSize = findColIdx(hdr, ['ростовк', 'размер', 'см', 'size', 'sm']);
+                        const colPacks = findColIdx(hdr, ['пачек', 'пач', 'pack']);
+                        const colPcs = findColIdx(hdr, ['шт./пач', 'шт. в пач', 'шт/пач', 'pcs']);
+                        const colPrice = findColIdx(hdr, ['цена', 'price']);
+
+                        // Попытка вытащить количество коробок из заголовка или строки ИТОГО, если не было листа коробок
+                        if (detectedTotalBoxes === 0) {
+                            for (let r = 0; r < rows.length; r++) {
+                                const line = rows[r].join(' ');
+                                const mBox = line.match(/(\d+)\s*короб/i);
+                                if (mBox) {
+                                    detectedTotalBoxes = parseInt(mBox[1], 10) || 0;
+                                    break;
+                                }
+                            }
+                        }
+
+                        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                            const row = rows[r];
+                            const firstCell = String(row[0] || '').toLowerCase().trim();
+                            const nameVal = colName >= 0 ? String(row[colName] || '').trim() : '';
+                            if (!nameVal || firstCell.includes('итого') || nameVal.toLowerCase().includes('всего по заказу') || nameVal.toLowerCase().includes('итого')) continue;
+
+                            const packsVal = colPacks >= 0 ? (parseInt(row[colPacks], 10) || 0) : 0;
+                            if (packsVal <= 0) continue;
+
+                            const sizeVal = colSize >= 0 ? normalizeSize(row[colSize]) : '60 см';
+                            const catVal = colCat >= 0 ? normalizeCategory(row[colCat]) : 'Одноголовая';
+                            const pcsVal = colPcs >= 0 ? (parseInt(row[colPcs], 10) || (catVal === 'Одноголовая' ? 15 : 10)) : (catVal === 'Одноголовая' ? 15 : 10);
+                            const priceVal = colPrice >= 0 ? (parseFloat(String(row[colPrice] || '').replace(',', '.')) || 0) : 0;
+
+                            // Ищем совпадение на складе для привязки flowerId
+                            const matchedFlower = flowers.find(f =>
+                                f.name.trim().toLowerCase() === nameVal.toLowerCase() &&
+                                normalizeSize(f.size) === sizeVal
+                            ) || flowers.find(f => f.name.trim().toLowerCase() === nameVal.toLowerCase());
+
+                            parsedItems.push({
+                                flowerId: matchedFlower ? matchedFlower.id : ('IMP-' + Date.now() + '-' + r),
+                                name: matchedFlower ? matchedFlower.name : nameVal,
+                                category: catVal || (matchedFlower ? matchedFlower.category : 'Одноголовая'),
+                                size: sizeVal,
+                                pcsPerPack: pcsVal,
+                                packs: packsVal,
+                                price: priceVal,
+                                currency: 'AMD'
+                            });
+                        }
+                    } else if (parsedBoxPacking.length > 0) {
+                        // Группируем по (сорт + тип + размер) из листа "По коробкам"
+                        const grouped = {};
+                        parsedBoxPacking.forEach(bp => {
+                            const gKey = `${bp.name.toLowerCase()}_${bp.size}`;
+                            if (!grouped[gKey]) {
+                                const matchedFlower = flowers.find(f =>
+                                    f.name.trim().toLowerCase() === bp.name.toLowerCase() &&
+                                    normalizeSize(f.size) === bp.size
+                                ) || flowers.find(f => f.name.trim().toLowerCase() === bp.name.toLowerCase());
+
+                                grouped[gKey] = {
+                                    flowerId: matchedFlower ? matchedFlower.id : ('IMP-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6)),
+                                    name: matchedFlower ? matchedFlower.name : bp.name,
+                                    category: bp.category,
+                                    size: bp.size,
+                                    pcsPerPack: bp.pcsPerPack,
+                                    packs: 0,
+                                    price: 0,
+                                    currency: 'AMD'
+                                };
+                            }
+                            grouped[gKey].packs += bp.packs;
+                        });
+                        parsedItems = Object.values(grouped);
+                    }
+
+                    if (parsedItems.length === 0) {
+                        alert('Не удалось найти позиции роз в этом Excel-файле. Проверьте наличие столбцов «Сорт», «Ростовка (см)» и «Пачек».');
+                        e.target.value = '';
+                        return;
+                    }
+
+                    // Открываем окно оформления продажи с загруженными позициями
+                    activeOrderItems = parsedItems;
+                    activeOrderBoxPacking = parsedBoxPacking.length > 0 ? parsedBoxPacking : null;
+                    isOrderImportedFromExcel = true;
+
+                    document.getElementById('editingOrderId').value = '';
+                    document.getElementById('orderModalTitle').innerText = `📥 Импорт продажи из Excel (${parsedItems.length} поз.)`;
+                    document.getElementById('orderStatusSelect').value = 'Новый';
+                    document.getElementById('orderTotalBoxesInput').value = detectedTotalBoxes > 0 ? detectedTotalBoxes : '';
+
+                    loadClientsIntoSelect('');
+                    renderCheckoutItemsTable();
+                    document.getElementById('saveOrderModal').classList.add('active');
+
+                    const totalPacksLoaded = parsedItems.reduce((acc, i) => acc + i.packs, 0);
+                    const totalPcsLoaded = parsedItems.reduce((acc, i) => acc + (i.packs * i.pcsPerPack), 0);
+                    alert(`Успешно загружено из Excel:\n• Позиций: ${parsedItems.length}\n• Пачек: ${totalPacksLoaded}\n• Стеблей: ${totalPcsLoaded}${detectedTotalBoxes > 0 ? '\n• Коробок: ' + detectedTotalBoxes : ''}\n\nВыберите клиента — цены подставятся автоматически из его прайса.`);
+                } catch (err) {
+                    alert('Ошибка чтения Excel-файла: ' + err.message);
+                }
+                e.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
         };
 
     </script>
