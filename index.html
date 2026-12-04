@@ -1053,6 +1053,12 @@
                         <div class="form-group"><label>Таможенный код (DCCI)</label><input type="text" id="clientDcci" class="form-control" placeholder="457202"></div>
                         <div class="form-group"><label>Адрес</label><input type="text" id="clientAddress" class="form-control" placeholder="ул. Центральная 1"></div>
                     </div>
+                    <div class="form-group" style="margin-top:0.5rem; margin-bottom:1rem;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:var(--primary);">
+                            <input type="checkbox" id="clientForceTenPcs" style="width:18px; height:18px; cursor:pointer;">
+                            <span>Продавать все пачки по 10 шт. (включая одноголовые розы)</span>
+                        </label>
+                    </div>
                     <div style="display:flex; gap:8px;">
                         <button type="submit" class="btn btn-sm btn-success">Сохранить</button>
                         <button type="button" class="btn btn-dark btn-sm" onclick="closeAddClientForm()">Отмена</button>
@@ -1858,6 +1864,11 @@
                 let f = flowers.find(fl => fl.id === item.flowerId);
                 let cat = f ? f.category : item.category;
                 let size = f ? f.size : item.size;
+                if (client && client.forceTenPcs) {
+                    item.pcsPerPack = 10;
+                } else {
+                    item.pcsPerPack = f ? (f.pcsPerPack || (cat === 'Одноголовая' ? 15 : 10)) : (cat === 'Одноголовая' ? 15 : 10);
+                }
                 let key = `${cat}_${size}`.replace(/\s+/g, '_');
 
                 if (client && client.customPrices && client.customPrices[key]) {
@@ -2146,7 +2157,7 @@
             
             order.items.forEach((item, idx) => {
                 const f = flowers.find(fl => fl.id === item.flowerId) || flowers.find(fl => fl.name === item.name);
-                const pcsPerPack = item.pcsPerPack || (f ? f.pcsPerPack : 15) || 15;
+                const pcsPerPack = (client && client.forceTenPcs) ? 10 : (item.pcsPerPack || (f ? f.pcsPerPack : 15) || 15);
                 
                 let totalPieces = item.packs * pcsPerPack;
                 totalUnits += totalPieces;
@@ -2273,7 +2284,7 @@
             
             order.items.forEach((item, idx) => {
                 const f = flowers.find(fl => fl.id === item.flowerId) || flowers.find(fl => fl.name === item.name);
-                const pcsPerPack = item.pcsPerPack || (f ? f.pcsPerPack : 15) || 15;
+                const pcsPerPack = (client && client.forceTenPcs) ? 10 : (item.pcsPerPack || (f ? f.pcsPerPack : 15) || 15);
                 
                 let totalPieces = item.packs * pcsPerPack;
                 totalUnits += totalPieces;
@@ -2364,6 +2375,7 @@
         window.printWarehouseInvoice = function(id) {
             const order = orders.find(o => o.id === id);
             if (!order) return;
+            const client = clients.find(c => c.id === order.clientId);
             document.getElementById('whInvOrderId').innerText = order.id;
             document.getElementById('whInvOrderDate').innerText = order.date;
             document.getElementById('whInvClientName').innerText = order.clientName;
@@ -2378,7 +2390,7 @@
                 totalPacks += packs;
                 
                 const f = flowers.find(fl => fl.id === item.flowerId) || flowers.find(fl => fl.name === item.name);
-                const pcs = item.pcsPerPack || (f ? f.pcsPerPack : 15) || 15;
+                const pcs = (client && client.forceTenPcs) ? 10 : (item.pcsPerPack || (f ? f.pcsPerPack : 15) || 15);
                 const itemPieces = packs * pcs;
                 totalPieces += itemPieces;
 
@@ -2933,6 +2945,7 @@
                     document.getElementById('clientLicense').value = client.license || '';
                     document.getElementById('clientDcci').value = client.dcci || '';
                     document.getElementById('clientAddress').value = client.address || '';
+                    document.getElementById('clientForceTenPcs').checked = Boolean(client.forceTenPcs);
                 }
             } else {
                 document.getElementById('clientFormTitle').innerText = 'Добавить Клиента';
@@ -2944,6 +2957,7 @@
                 document.getElementById('clientLicense').value = '';
                 document.getElementById('clientDcci').value = '';
                 document.getElementById('clientAddress').value = '';
+                document.getElementById('clientForceTenPcs').checked = false;
             }
         };
 
@@ -2967,6 +2981,7 @@
                 license: document.getElementById('clientLicense').value,
                 dcci: document.getElementById('clientDcci').value,
                 address: document.getElementById('clientAddress').value,
+                forceTenPcs: Boolean(document.getElementById('clientForceTenPcs')?.checked),
                 customPrices: existingClient ? (existingClient.customPrices || {}) : {}
             };
 
@@ -2999,7 +3014,7 @@
 
                 tbody.innerHTML += `
                     <tr>
-                        <td><strong>${c.name}</strong></td>
+                        <td><strong>${c.name}</strong>${c.forceTenPcs ? ' <span class="role-badge role-manager" style="font-size:0.7rem; margin-left:4px;">10 шт./пач.</span>' : ''}</td>
                         <td>${c.phone}</td>
                         <td>${c.city || ''}</td>
                         <td style="text-align:center;">
@@ -3239,7 +3254,7 @@
 
                 (o.items || []).forEach(item => {
                     const packs = Number(item.packs || 0);
-                    const pcsPerPack = Number(item.pcsPerPack || 15);
+                    const pcsPerPack = client.forceTenPcs ? 10 : Number(item.pcsPerPack || 15);
                     const pieces = packs * pcsPerPack;
                     orderPacks += packs;
                     orderPieces += pieces;
@@ -3265,7 +3280,7 @@
                     let oSumAmd = 0, oSumUsd = 0, oSumEur = 0;
                     (o.items || []).forEach(i => {
                         const pcks = Number(i.packs || 0);
-                        const pcs = Number(i.pcsPerPack || 15);
+                        const pcs = client.forceTenPcs ? 10 : Number(i.pcsPerPack || 15);
                         const prc = Number(i.price || 0);
                         let cst = i.currency === 'AMD' ? (pcks * prc) : (pcks * pcs * prc);
                         if (i.currency === 'EUR') oSumEur += cst;
@@ -3340,7 +3355,7 @@
             cOrders.forEach(o => {
                 (o.items || []).forEach(item => {
                     const packs = Number(item.packs || 0);
-                    const pcsPerPack = Number(item.pcsPerPack || 15);
+                    const pcsPerPack = client.forceTenPcs ? 10 : Number(item.pcsPerPack || 15);
                     const pieces = packs * pcsPerPack;
                     const price = Number(item.price || 0);
                     const curr = item.currency || 'AMD';
