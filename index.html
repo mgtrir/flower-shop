@@ -1053,10 +1053,14 @@
                         <div class="form-group"><label>Таможенный код (DCCI)</label><input type="text" id="clientDcci" class="form-control" placeholder="457202"></div>
                         <div class="form-group"><label>Адрес</label><input type="text" id="clientAddress" class="form-control" placeholder="ул. Центральная 1"></div>
                     </div>
-                    <div class="form-group" style="margin-top:0.5rem; margin-bottom:1rem;">
+                    <div class="form-group" style="margin-top:0.5rem; margin-bottom:1rem; display:flex; flex-direction:column; gap:8px;">
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:var(--primary);">
                             <input type="checkbox" id="clientForceTenPcs" style="width:18px; height:18px; cursor:pointer;">
                             <span>Продавать все пачки по 10 шт. (включая одноголовые розы)</span>
+                        </label>
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:#2e7d32;">
+                            <input type="checkbox" id="clientAmdPerPiece" style="width:18px; height:18px; cursor:pointer;">
+                            <span>Считать цену в армянских драмах (AMD ֏) поштучно (за стебель, а не за пачку)</span>
                         </label>
                     </div>
                     <div style="display:flex; gap:8px;">
@@ -1906,9 +1910,13 @@
             let hasAmd = false;
             let hasEur = false;
 
+            const selClientId = document.getElementById('orderClientSelect')?.value;
+            const selClient = clients.find(c => c.id === selClientId);
+            const isAmdPerPiece = Boolean(selClient && selClient.amdPerPiece);
+
             activeOrderItems.forEach((item, idx) => {
                 let totalPieces = item.packs * (item.pcsPerPack || 15);
-                let s = item.currency === 'AMD' ? (item.packs * item.price) : (totalPieces * item.price);
+                let s = (item.currency === 'AMD' && !isAmdPerPiece) ? (item.packs * item.price) : (totalPieces * item.price);
                 if (item.currency === 'EUR') {
                     sumTotalEur += s;
                     hasEur = true;
@@ -1974,9 +1982,10 @@
             const editingId = document.getElementById('editingOrderId').value;
             const orderId = editingId || 'ORD-' + Date.now().toString().slice(-6);
 
+            const isAmdPerPiece = Boolean(client && client.amdPerPiece);
             let totalPriceCalc = activeOrderItems.reduce((acc, i) => {
                 const pcs = i.pcsPerPack || 15;
-                const cost = i.currency === 'AMD' ? (i.packs * i.price) : (i.packs * pcs * i.price);
+                const cost = (i.currency === 'AMD' && !isAmdPerPiece) ? (i.packs * i.price) : (i.packs * pcs * i.price);
                 return acc + cost;
             }, 0);
             
@@ -2189,7 +2198,7 @@
                     }
                 }
 
-                let sum = currency === 'AMD' ? (item.packs * pricePerPcs) : (totalPieces * pricePerPcs);
+                let sum = (currency === 'AMD' && !(client && client.amdPerPiece)) ? (item.packs * pricePerPcs) : (totalPieces * pricePerPcs);
                 if (currency === 'EUR') {
                     totalAmountEur += sum;
                 } else if (currency === 'USD') {
@@ -2316,7 +2325,7 @@
                     }
                 }
 
-                let sum = currency === 'AMD' ? (item.packs * pricePerPcs) : (totalPieces * pricePerPcs);
+                let sum = (currency === 'AMD' && !(client && client.amdPerPiece)) ? (item.packs * pricePerPcs) : (totalPieces * pricePerPcs);
                 if (currency === 'EUR') {
                     totalAmountEur += sum;
                 } else if (currency === 'USD') {
@@ -2946,6 +2955,7 @@
                     document.getElementById('clientDcci').value = client.dcci || '';
                     document.getElementById('clientAddress').value = client.address || '';
                     document.getElementById('clientForceTenPcs').checked = Boolean(client.forceTenPcs);
+                    document.getElementById('clientAmdPerPiece').checked = Boolean(client.amdPerPiece);
                 }
             } else {
                 document.getElementById('clientFormTitle').innerText = 'Добавить Клиента';
@@ -2958,6 +2968,7 @@
                 document.getElementById('clientDcci').value = '';
                 document.getElementById('clientAddress').value = '';
                 document.getElementById('clientForceTenPcs').checked = false;
+                document.getElementById('clientAmdPerPiece').checked = false;
             }
         };
 
@@ -2982,6 +2993,7 @@
                 dcci: document.getElementById('clientDcci').value,
                 address: document.getElementById('clientAddress').value,
                 forceTenPcs: Boolean(document.getElementById('clientForceTenPcs')?.checked),
+                amdPerPiece: Boolean(document.getElementById('clientAmdPerPiece')?.checked),
                 customPrices: existingClient ? (existingClient.customPrices || {}) : {}
             };
 
@@ -3014,7 +3026,7 @@
 
                 tbody.innerHTML += `
                     <tr>
-                        <td><strong>${c.name}</strong>${c.forceTenPcs ? ' <span class="role-badge role-manager" style="font-size:0.7rem; margin-left:4px;">10 шт./пач.</span>' : ''}</td>
+                        <td><strong>${c.name}</strong>${c.forceTenPcs ? ' <span class="role-badge role-manager" style="font-size:0.7rem; margin-left:4px;">10 шт./пач.</span>' : ''}${c.amdPerPiece ? ' <span class="role-badge role-admin" style="font-size:0.7rem; margin-left:4px;">AMD за шт.</span>' : ''}</td>
                         <td>${c.phone}</td>
                         <td>${c.city || ''}</td>
                         <td style="text-align:center;">
@@ -3261,7 +3273,7 @@
 
                     const price = Number(item.price || 0);
                     const curr = item.currency || 'AMD';
-                    const cost = curr === 'AMD' ? (packs * price) : (pieces * price);
+                    const cost = (curr === 'AMD' && !client.amdPerPiece) ? (packs * price) : (pieces * price);
 
                     if (curr === 'EUR') { sumEur += cost; hasEur = true; }
                     else if (curr === 'USD') { sumUsd += cost; hasUsd = true; }
@@ -3282,7 +3294,7 @@
                         const pcks = Number(i.packs || 0);
                         const pcs = client.forceTenPcs ? 10 : Number(i.pcsPerPack || 15);
                         const prc = Number(i.price || 0);
-                        let cst = i.currency === 'AMD' ? (pcks * prc) : (pcks * pcs * prc);
+                        let cst = (i.currency === 'AMD' && !client.amdPerPiece) ? (pcks * prc) : (pcks * pcs * prc);
                         if (i.currency === 'EUR') oSumEur += cst;
                         else if (i.currency === 'USD') oSumUsd += cst;
                         else oSumAmd += cst;
@@ -3359,7 +3371,7 @@
                     const pieces = packs * pcsPerPack;
                     const price = Number(item.price || 0);
                     const curr = item.currency || 'AMD';
-                    const cost = curr === 'AMD' ? (packs * price) : (pieces * price);
+                    const cost = (curr === 'AMD' && !client.amdPerPiece) ? (packs * price) : (pieces * price);
                     grandTotalPacks += packs;
                     grandTotalPieces += pieces;
 
