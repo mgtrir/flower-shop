@@ -557,6 +557,11 @@
                         <td style="border: 1px solid #333; padding: 6px 10px; text-align: right; font-weight: bold;"><span id="invTopTotalUnits">0</span></td>
                         <td style="border: 1px solid #333; padding: 6px 10px;">Total Number of Flowers</td>
                     </tr>
+                    <tr id="invTopTotalPacksRow" class="no-print" style="display:none;">
+                        <td style="border: 1px solid #333; padding: 6px 10px;"><strong>Total Packs</strong></td>
+                        <td style="border: 1px solid #333; padding: 6px 10px; text-align: right; font-weight: bold;"><span id="invTopTotalPacks">0</span></td>
+                        <td style="border: 1px solid #333; padding: 6px 10px;">Total Number of Packs</td>
+                    </tr>
                     <tr>
                         <td style="border: 1px solid #333; padding: 6px 10px;"><strong>Bruto kg</strong></td>
                         <td style="border: 1px solid #333; padding: 6px 10px; text-align: right;"><input type="text" id="inputBruto" value="174,8" style="width: 80px; text-align: right; border: 1px solid #ccc; padding: 2px;"></td>
@@ -580,6 +585,7 @@
                         <tr style="background:#2b579a; color: white;">
                             <th style="border:1px solid #333; padding:6px 8px; text-align:left;">Description</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 60px;">SM</th>
+                            <th id="invPacksHeader" class="no-print" style="border:1px solid #333; padding:6px 8px; text-align:center; width: 65px; display:none;">Packs</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 80px;">Quantity</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:right; width: 90px;">Price</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:right; width: 100px;">Cost</th>
@@ -667,6 +673,11 @@
                         <td style="border: 1px solid #333; padding: 6px 10px; text-align: right; font-weight: bold;"><span id="st1InvTopUnits">0</span></td>
                         <td style="border: 1px solid #333; padding: 6px 10px;">Штук</td>
                     </tr>
+                    <tr id="st1InvTopPacksRow" class="no-print" style="display:none;">
+                        <td style="border: 1px solid #333; padding: 6px 10px;"><strong>Общее кол-во пачек</strong></td>
+                        <td style="border: 1px solid #333; padding: 6px 10px; text-align: right; font-weight: bold;"><span id="st1InvTopPacks">0</span></td>
+                        <td style="border: 1px solid #333; padding: 6px 10px;">Пачек</td>
+                    </tr>
                     <tr>
                         <td style="border: 1px solid #333; padding: 6px 10px;"><strong>Брутто (кг)</strong></td>
                         <td style="border: 1px solid #333; padding: 6px 10px; text-align: right;"><input type="text" id="st1InputBruto" value="174,8" style="width: 80px; text-align: right; border: 1px solid #ccc; padding: 2px;"></td>
@@ -691,6 +702,7 @@
                             <th style="border:1px solid #333; padding:6px 8px; text-align:left; width: 110px;">Наименование</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:left;">Сорт / Вид</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 60px;">Размер (см)</th>
+                            <th id="st1InvPacksHeader" class="no-print" style="border:1px solid #333; padding:6px 8px; text-align:center; width: 65px; display:none;">Пачек</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 80px;">Количество</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:right; width: 90px;">Цена</th>
                             <th style="border:1px solid #333; padding:6px 8px; text-align:right; width: 100px;">Сумма</th>
@@ -2159,10 +2171,13 @@
             let totalAmountAmd = 0;
             let totalAmountEur = 0;
             let totalUnits = 0;
+            let totalPacks = 0;
+            let hasAmdItems = false;
             let totalBoxes = Number(order.totalBoxes) > 0 ? Number(order.totalBoxes) : order.items.length;
 
             const tbody = document.getElementById('invItemsTableBody');
             tbody.innerHTML = '';
+            const renderedRowsEn = [];
             
             order.items.forEach((item, idx) => {
                 const f = flowers.find(fl => fl.id === item.flowerId) || flowers.find(fl => fl.name === item.name);
@@ -2170,6 +2185,8 @@
                 
                 let totalPieces = item.packs * pcsPerPack;
                 totalUnits += totalPieces;
+                totalPacks += Number(item.packs || 0);
+                totalPacks += Number(item.packs || 0);
 
                 let cat = f ? f.category : (item.category || 'Одноголовая');
                 let size = f ? f.size : (item.size || '60 см');
@@ -2205,6 +2222,7 @@
                     totalAmountUsd += sum;
                 } else {
                     totalAmountAmd += sum;
+                    hasAmdItems = true;
                 }
 
                 let sizeNum = size ? size.replace(/[^0-9]/g, '') : '60';
@@ -2212,13 +2230,32 @@
                 let formattedSum = `${currency === 'USD' ? '$' : (currency === 'EUR' ? '€' : '')}${Number(sum).toFixed(2).replace('.', ',')}`;
 
                 let cleanVariety = (item.name || '').replace(/^Роза\s+/i, '');
+                renderedRowsEn.push({ cleanVariety, sizeNum, packs: Number(item.packs || 0), totalPieces, formattedPrice, formattedSum });
+            });
+
+            const showPacksEn = hasAmdItems || (totalAmountEur === 0 && totalAmountUsd === 0);
+            const invPacksHeader = document.getElementById('invPacksHeader');
+            const invTopTotalPacksRow = document.getElementById('invTopTotalPacksRow');
+            if (invPacksHeader) {
+                invPacksHeader.style.display = showPacksEn ? '' : 'none';
+                invPacksHeader.classList.toggle('no-print', !showPacksEn);
+            }
+            if (invTopTotalPacksRow) {
+                invTopTotalPacksRow.style.display = showPacksEn ? '' : 'none';
+                invTopTotalPacksRow.classList.toggle('no-print', !showPacksEn);
+            }
+            const invTopTotalPacksEl = document.getElementById('invTopTotalPacks');
+            if (invTopTotalPacksEl) invTopTotalPacksEl.innerText = totalPacks;
+
+            renderedRowsEn.forEach(r => {
                 tbody.innerHTML += `
                     <tr>
-                        <td style="border:1px solid #333; padding:5px 8px;">${cleanVariety}</td>
-                        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${sizeNum}</td>
-                        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${totalPieces}</td>
-                        <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${formattedPrice}</td>
-                        <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${formattedSum}</td>
+                        <td style="border:1px solid #333; padding:5px 8px;">${r.cleanVariety}</td>
+                        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.sizeNum}</td>
+                        ${showPacksEn ? `<td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.packs}</td>` : ''}
+                        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.totalPieces}</td>
+                        <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedPrice}</td>
+                        <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedSum}</td>
                     </tr>
                 `;
             });
@@ -2286,10 +2323,13 @@
             let totalAmountAmd = 0;
             let totalAmountEur = 0;
             let totalUnits = 0;
+            let totalPacks = 0;
+            let hasAmdItems = false;
             let totalBoxes = Number(order.totalBoxes) > 0 ? Number(order.totalBoxes) : order.items.length;
 
             const tbody = document.getElementById('st1InvItemsTableBody');
             tbody.innerHTML = '';
+            const renderedRowsSt1 = [];
             
             order.items.forEach((item, idx) => {
                 const f = flowers.find(fl => fl.id === item.flowerId) || flowers.find(fl => fl.name === item.name);
@@ -2332,6 +2372,7 @@
                     totalAmountUsd += sum;
                 } else {
                     totalAmountAmd += sum;
+                    hasAmdItems = true;
                 }
 
                 let sizeNum = size ? size.replace(/[^0-9]/g, '') : '60';
@@ -2339,14 +2380,33 @@
                 let formattedSum = `${currency === 'USD' ? '$' : (currency === 'EUR' ? '€' : '')}${Number(sum).toFixed(2).replace('.', ',')}`;
 
                 let cleanVariety = (item.name || '').replace(/^Роза\s+/i, '');
+                renderedRowsSt1.push({ cleanVariety, sizeNum, packs: Number(item.packs || 0), totalPieces, formattedPrice, formattedSum });
+            });
+
+            const showPacksSt1 = hasAmdItems || (totalAmountEur === 0 && totalAmountUsd === 0);
+            const st1PacksHeader = document.getElementById('st1InvPacksHeader');
+            const st1TopPacksRow = document.getElementById('st1InvTopPacksRow');
+            if (st1PacksHeader) {
+                st1PacksHeader.style.display = showPacksSt1 ? '' : 'none';
+                st1PacksHeader.classList.toggle('no-print', !showPacksSt1);
+            }
+            if (st1TopPacksRow) {
+                st1TopPacksRow.style.display = showPacksSt1 ? '' : 'none';
+                st1TopPacksRow.classList.toggle('no-print', !showPacksSt1);
+            }
+            const st1TopPacksEl = document.getElementById('st1InvTopPacks');
+            if (st1TopPacksEl) st1TopPacksEl.innerText = totalPacks;
+
+            renderedRowsSt1.forEach(r => {
                 tbody.innerHTML += `
                     <tr>
                         <td style="border:1px solid #333; padding:5px 8px; font-weight: bold;">Роза</td>
-                        <td style="border:1px solid #333; padding:5px 8px;">${cleanVariety}</td>
-                        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${sizeNum}</td>
-                        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${totalPieces}</td>
-                        <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${formattedPrice}</td>
-                        <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${formattedSum}</td>
+                        <td style="border:1px solid #333; padding:5px 8px;">${r.cleanVariety}</td>
+                        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.sizeNum}</td>
+                        ${showPacksSt1 ? `<td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.packs}</td>` : ''}
+                        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.totalPieces}</td>
+                        <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedPrice}</td>
+                        <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedSum}</td>
                     </tr>
                 `;
             });
