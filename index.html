@@ -1195,6 +1195,7 @@
             <div style="display:flex; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:10px;">
                 <input type="text" id="clientSearchInput" class="form-control" style="max-width:300px;" placeholder="Поиск клиентов..." oninput="renderClientsTable()">
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-dark" onclick="exportClientsExcel()" title="Скачать всю базу клиентов в Excel (.xlsx)">📊 Скачать базу (.xlsx)</button>
                     <button class="btn btn-sm btn-outline" onclick="openPriceTemplatesModal()">💲 Шаблоны прайсов</button>
                     <button class="btn btn-sm btn-success" onclick="openAddClientForm()">+ Новый Клиент</button>
                 </div>
@@ -5002,6 +5003,134 @@
 
             document.getElementById('allInvoicesModalTitle').innerText = `📑 Все инвойсы: ${client.name} (${cOrders.length} шт.)`;
             document.getElementById('printAllClientInvoicesModal').classList.add('active');
+        };
+
+    
+        // --- ВЫГРУЗКА БАЗЫ КЛИЕНТОВ В EXCEL (.xlsx) ---
+        window.exportClientsExcel = function() {
+            if (!clients || clients.length === 0) return alert('База клиентов пуста!');
+
+            const wb = XLSX.utils.book_new();
+
+            // Лист 1: Основная база клиентов
+            const wsClientsData = [
+                ["🌸 РОУЗ ГАРДЕН — БАЗА КЛИЕНТОВ И КОНТРАГЕНТОВ"],
+                [`Дата выгрузки: ${new Date().toLocaleString('ru-RU')}`],
+                [],
+                [
+                    "№",
+                    "ID",
+                    "Название / Имя",
+                    "Телефон",
+                    "Город / Страна",
+                    "Адрес",
+                    "Рег. номер (Tax/Reg No)",
+                    "Лицензия №",
+                    "Таможенный код (DCCI)",
+                    "Шаблон прайса",
+                    "Все пачки по 10 шт.",
+                    "AMD поштучно",
+                    "Всего заказов",
+                    "Всего пачек",
+                    "Сумма выкупа"
+                ]
+            ];
+
+            // Лист 2: Персональные цены клиентов
+            const wsPricesData = [
+                ["🌸 РОУЗ ГАРДЕН — ПЕРСОНАЛЬНЫЕ ЦЕНЫ КЛИЕНТОВ"],
+                [],
+                ["Клиент", "Телефон", "Категория / Размер", "Цена AMD (֏)", "Цена USD ($)", "Цена EUR (€)", "Активная валюта"]
+            ];
+
+            clients.forEach((c, idx) => {
+                const cOrders = orders.filter(o =>
+                    (o.clientId === c.id ||
+                    (o.clientName && c.name && o.clientName.trim().toLowerCase() === c.name.trim().toLowerCase())) &&
+                    o.status !== 'Отменен'
+                );
+
+                let totalPacks = 0;
+                let sumAmd = 0, sumUsd = 0, sumEur = 0;
+
+                cOrders.forEach(o => {
+                    if ((o.items || []).length > 0) {
+                        o.items.forEach(item => {
+                            const packs = Number(item.packs || 0);
+                            const pcsPerPack = c.forceTenPcs ? 10 : Number(item.pcsPerPack || 15);
+                            const pieces = packs * pcsPerPack;
+                            const price = Number(item.price || 0);
+                            const curr = item.currency || 'AMD';
+                            const cost = (curr === 'AMD' && !c.amdPerPiece) ? (packs * price) : (pieces * price);
+                            totalPacks += packs;
+                            if (curr === 'EUR') sumEur += cost;
+                            else if (curr === 'USD') sumUsd += cost;
+                            else sumAmd += cost;
+                        });
+                    } else {
+                        sumAmd += Number(o.totalPrice || 0);
+                    }
+                });
+
+                const moneyParts = [];
+                if (sumAmd > 0) moneyParts.push(`${Math.round(sumAmd).toLocaleString('ru-RU')} ֏`);
+                if (sumUsd > 0) moneyParts.push(`${Number(sumUsd).toFixed(2).replace('.', ',')} $`);
+                if (sumEur > 0) moneyParts.push(`${Number(sumEur).toFixed(2).replace('.', ',')} €`);
+
+                wsClientsData.push([
+                    idx + 1,
+                    c.id || '',
+                    c.name || '',
+                    c.phone || '',
+                    c.city || '',
+                    c.address || '',
+                    c.regNo || '',
+                    c.license || '',
+                    c.dcci || '',
+                    c.priceTemplateName || '',
+                    c.forceTenPcs ? 'Да' : 'Нет',
+                    c.amdPerPiece ? 'Да' : 'Нет',
+                    cOrders.length,
+                    totalPacks,
+                    moneyParts.join(' + ') || '0'
+                ]);
+
+                if (c.customPrices && typeof c.customPrices === 'object') {
+                    Object.entries(c.customPrices).forEach(([key, cp]) => {
+                        wsPricesData.push([
+                            c.name || '',
+                            c.phone || '',
+                            key.replace(/_/g, ' '),
+                            Number(cp.amdPrice || 0),
+                            Number(cp.usdPrice || 0),
+                            Number(cp.eurPrice || 0),
+                            cp.currency || 'AMD'
+                        ]);
+                    });
+                }
+            });
+
+            wsClientsData.push([]);
+            wsClientsData.push(["ИТОГО КЛИЕНТОВ", clients.length]);
+
+            const wsClients = XLSX.utils.aoa_to_sheet(wsClientsData);
+            wsClients['!cols'] = [
+                { wch: 5 }, { wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 22 },
+                { wch: 30 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 20 },
+                { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 22 }
+            ];
+            XLSX.utils.book_append_sheet(wb, wsClients, "Клиенты");
+
+            if (wsPricesData.length > 3) {
+                const wsPrices = XLSX.utils.aoa_to_sheet(wsPricesData);
+                wsPrices['!cols'] = [
+                    { wch: 28 }, { wch: 18 }, { wch: 24 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }
+                ];
+                XLSX.utils.book_append_sheet(wb, wsPrices, "Цены клиентов");
+            }
+
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `RoseGarden_Clients_${dateStamp}.xlsx`);
         };
 
     </script>
