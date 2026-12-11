@@ -110,7 +110,8 @@
         #clientPricesModal,
         #clientSalesModal,
         #boxSettingsModal,
-        #printProcurementModal {
+        #printProcurementModal,
+        #priceTemplatesModal {
             z-index: 1200 !important;
         }
         .modal-content { background: white; border-radius: 12px; width: 100%; max-width: 1100px; max-height: 90vh; overflow-y: auto; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
@@ -275,6 +276,7 @@
             </div>
             <div class="nav-actions">
                 <button class="btn btn-outline btn-sm" onclick="openClientsModal()">👥 Клиенты</button>
+                <button class="btn btn-outline btn-sm" onclick="openPriceTemplatesModal()">💲 Прайс-листы</button>
                 <button class="btn btn-outline btn-sm" onclick="openOrdersModal()">📋 Заказы</button>
                 <button class="btn btn-outline btn-sm" onclick="openProcurementsModal()">🌿 Приход из теплицы</button>
                 <button class="btn btn-outline btn-sm admin-only" onclick="openFinanceModal()">💰 Касса и P&L</button>
@@ -420,8 +422,16 @@
                 <button class="close-btn" onclick="closeClientPricesModal()">&times;</button>
             </div>
             <input type="hidden" id="pricingClientId" value="">
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.8rem 1rem; margin-bottom:1rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:0.85rem; font-weight:700; color:#333;">💲 Заполнить из шаблона:</span>
+                <select id="clientPricesTemplateSelect" class="form-control" style="flex:1; min-width:200px; padding:4px 8px;">
+                    <option value="">-- Выберите прайс-лист --</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-success" onclick="applySelectedTemplateToClientPricesForm()">⬇️ Заполнить цены</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="openPriceTemplatesModal()" title="Создать или изменить шаблоны прайс-листов">⚙️ Настроить шаблоны</button>
+            </div>
             <p style="font-size: 0.85rem; color: #666; margin-bottom: 1rem;">
-                Укажите точную цену за единицу (штуку) для этого клиента. Все счета и инвойсы будут формироваться строго по этим ценам.
+                Укажите точную цену для этого клиента или заполните таблицу одним кликом из сохранённого прайс-листа выше.
             </p>
             <div class="table-responsive">
                 <table>
@@ -440,6 +450,111 @@
             <div style="margin-top: 1.5rem; display: flex; gap: 8px;">
                 <button type="button" class="btn btn-success" onclick="saveClientPrices()">💾 Сохранить цены клиента</button>
                 <button type="button" class="btn btn-dark" onclick="closeClientPricesModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- МОДАЛЬНОЕ ОКНО ШАБЛОНОВ ПРАЙС-ЛИСТОВ -->
+    <div class="modal" id="priceTemplatesModal">
+        <div class="modal-content" style="max-width: 920px;">
+            <div class="modal-header">
+                <h2>💲 Шаблоны Прайс-листов (Единый ввод цен)</h2>
+                <button class="close-btn" onclick="closePriceTemplatesModal()">&times;</button>
+            </div>
+
+            <p style="font-size:0.86rem; color:#555; margin-bottom:1rem;">
+                Заполните цены один раз в шаблоне прайс-листа, а затем назначьте его нужным клиентам — все цены заполнятся автоматически.
+            </p>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+                <h3 style="font-size:1rem; color:#222;">Сохранённые прайс-листы:</h3>
+                <button type="button" class="btn btn-success btn-sm" onclick="openPriceTemplateEditor('')">+ Новый прайс-лист</button>
+            </div>
+
+            <div class="table-responsive" style="margin-bottom:1.2rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Название прайс-листа</th>
+                            <th style="text-align:center;">Заполнено цен</th>
+                            <th style="text-align:center;">Клиентов с этим прайсом</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="priceTemplatesTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Секция массового применения шаблона к клиентам -->
+            <div id="applyTemplateToClientsSection" style="display:none; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:1.2rem; margin-bottom:1.2rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem; flex-wrap:wrap; gap:8px;">
+                    <h3 style="font-size:1rem; color:#166534;">👥 Применить прайс «<span id="applyTplNameLabel"></span>» к клиентам</h3>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllApplyTplClients(true)">Выбрать всех</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllApplyTplClients(false)">Снять всех</button>
+                    </div>
+                </div>
+                <input type="hidden" id="applyTplIdInput" value="">
+                <div id="applyTplClientsList" style="max-height:220px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; background:#fff; padding:10px; border-radius:8px; border:1px solid #d1fae5; margin-bottom:1rem;"></div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-success btn-sm" onclick="confirmApplyTemplateToClients()">✅ Заполнить цены выбранным клиентам</button>
+                    <button type="button" class="btn btn-dark btn-sm" onclick="closeApplyTemplateSection()">Отмена</button>
+                </div>
+            </div>
+
+            <!-- Секция создания / редактирования прайс-листа -->
+            <div id="priceTemplateEditorSection" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:1.2rem; margin-bottom:1rem;">
+                <h3 style="margin-bottom:0.8rem; color:var(--primary);" id="priceTemplateFormTitle">Новый прайс-лист</h3>
+                <input type="hidden" id="editingPriceTemplateId" value="">
+                <div class="form-row" style="margin-bottom:0.8rem;">
+                    <div class="form-group" style="flex:2; margin-bottom:0;">
+                        <label>Название прайс-листа (например: Опт Казахстан, Местный опт AMD, VIP)</label>
+                        <input type="text" id="priceTemplateNameInput" class="form-control" placeholder="Опт стандарт">
+                    </div>
+                    <div class="form-group" style="flex:1; margin-bottom:0;">
+                        <label>Валюта для всех строк сразу</label>
+                        <div style="display:flex; gap:6px;">
+                            <select id="bulkTplCurrencySelect" class="form-control">
+                                <option value="AMD">AMD (֏)</option>
+                                <option value="USD">USD ($)</option>
+                                <option value="EUR">EUR (€)</option>
+                            </select>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="applyBulkCurrencyToTemplate()">Всем</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="margin-bottom:1rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Вид и Длина (Категория / Размер)</th>
+                                <th>Цена AMD (֏)</th>
+                                <th>Цена USD ($)</th>
+                                <th>Цена EUR (€)</th>
+                                <th>Текущая Валюта</th>
+                            </tr>
+                        </thead>
+                        <tbody id="priceTemplateEditorTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="form-group" id="syncLinkedClientsWrap" style="margin-bottom:1rem;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:#2e7d32;">
+                        <input type="checkbox" id="syncLinkedClientsCheckbox" checked style="width:18px; height:18px; cursor:pointer;">
+                        <span>Автоматически обновить цены у всех клиентов, которым уже назначен этот прайс-лист</span>
+                    </label>
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-success" onclick="savePriceTemplate()">💾 Сохранить прайс-лист</button>
+                    <button type="button" class="btn btn-dark" onclick="closePriceTemplateEditor()">Отмена</button>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+                <button type="button" class="btn btn-dark" onclick="closePriceTemplatesModal()">Закрыть</button>
             </div>
         </div>
     </div>
@@ -470,7 +585,11 @@
 
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem; flex-wrap:wrap; gap:8px;">
                 <h3 style="font-size:1rem; color:#333;">Список заказов клиента:</h3>
-                <button class="btn btn-dark btn-sm" onclick="exportClientSalesExcel()">📊 Выгрузить в Excel (.xlsx)</button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" onclick="printClientAllSalesInvoice('en')" title="Сформировать общий инвойс по всем продажам клиента (EN) для печати / сохранения в PDF">📄 Общий Инвойс (EN)</button>
+                    <button class="btn btn-success btn-sm" onclick="printClientAllSalesInvoice('ru')" title="Сформировать общий инвойс по всем продажам клиента (СТ-1 RU) для печати / сохранения в PDF">📄 Общий Инвойс (СТ-1 RU)</button>
+                    <button class="btn btn-dark btn-sm" onclick="exportClientSalesExcel()">📊 Выгрузить в Excel (.xlsx)</button>
+                </div>
             </div>
 
             <div class="table-responsive">
@@ -1047,7 +1166,10 @@
             </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:10px;">
                 <input type="text" id="clientSearchInput" class="form-control" style="max-width:300px;" placeholder="Поиск клиентов..." oninput="renderClientsTable()">
-                <button class="btn btn-sm btn-success" onclick="openAddClientForm()">+ Новый Клиент</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-outline" onclick="openPriceTemplatesModal()">💲 Шаблоны прайсов</button>
+                    <button class="btn btn-sm btn-success" onclick="openAddClientForm()">+ Новый Клиент</button>
+                </div>
             </div>
 
             <div id="addClientSection" style="display:none; background:#f9f9f9; padding:1.2rem; border-radius:8px; margin-bottom:1.2rem; border:1px solid #ddd;">
@@ -1064,6 +1186,12 @@
                         <div class="form-group"><label>Лицензия №</label><input type="text" id="clientLicense" class="form-control" placeholder="1179218"></div>
                         <div class="form-group"><label>Таможенный код (DCCI)</label><input type="text" id="clientDcci" class="form-control" placeholder="457202"></div>
                         <div class="form-group"><label>Адрес</label><input type="text" id="clientAddress" class="form-control" placeholder="ул. Центральная 1"></div>
+                    </div>
+                    <div class="form-group" style="margin-top:0.4rem;">
+                        <label>💲 Шаблон прайс-листа (цены заполнятся автоматически)</label>
+                        <select id="clientPriceTemplateSelect" class="form-control">
+                            <option value="">-- Без шаблона (индивидуальные цены) --</option>
+                        </select>
                     </div>
                     <div class="form-group" style="margin-top:0.5rem; margin-bottom:1rem; display:flex; flex-direction:column; gap:8px;">
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:var(--primary);">
@@ -1387,6 +1515,7 @@
         let isRegisterMode = false;
         let flowers = [];
         let clients = [];
+        let priceTemplates = [];
         let orders = [];
         let procurements = [];
         let currentProcurementItems = [];
@@ -1413,6 +1542,8 @@
             }
             const cachedClients = localStorage.getItem('rosegarden_cached_clients');
             if (cachedClients) clients = JSON.parse(cachedClients);
+            const cachedPriceTemplates = localStorage.getItem('rosegarden_cached_price_templates');
+            if (cachedPriceTemplates) priceTemplates = JSON.parse(cachedPriceTemplates);
             const cachedOrders = localStorage.getItem('rosegarden_cached_orders');
             if (cachedOrders) orders = JSON.parse(cachedOrders);
         } catch (e) {}
@@ -2114,6 +2245,7 @@
                 `;
             });
 
+            populatePriceTemplateSelect('clientPricesTemplateSelect', client.priceTemplateId || '');
             document.getElementById('clientPricesModal').classList.add('active');
         };
 
@@ -2198,7 +2330,6 @@
                 
                 let totalPieces = item.packs * pcsPerPack;
                 totalUnits += totalPieces;
-                totalPacks += Number(item.packs || 0);
                 totalPacks += Number(item.packs || 0);
 
                 let cat = f ? f.category : (item.category || 'Одноголовая');
@@ -3032,6 +3163,7 @@
                     document.getElementById('clientAddress').value = client.address || '';
                     document.getElementById('clientForceTenPcs').checked = Boolean(client.forceTenPcs);
                     document.getElementById('clientAmdPerPiece').checked = Boolean(client.amdPerPiece);
+                    populatePriceTemplateSelect('clientPriceTemplateSelect', client.priceTemplateId || '');
                 }
             } else {
                 document.getElementById('clientFormTitle').innerText = 'Добавить Клиента';
@@ -3045,6 +3177,7 @@
                 document.getElementById('clientAddress').value = '';
                 document.getElementById('clientForceTenPcs').checked = false;
                 document.getElementById('clientAmdPerPiece').checked = false;
+                populatePriceTemplateSelect('clientPriceTemplateSelect', '');
             }
         };
 
@@ -3059,6 +3192,14 @@
             
             const existingClient = clients.find(c => c.id === id);
 
+            const selectedTplId = document.getElementById('clientPriceTemplateSelect')?.value || '';
+            const selectedTpl = selectedTplId ? priceTemplates.find(t => t.id === selectedTplId) : null;
+            let finalCustomPrices = existingClient ? (existingClient.customPrices || {}) : {};
+            const prevTplId = existingClient ? (existingClient.priceTemplateId || '') : '';
+            if (selectedTpl && (!existingClient || selectedTplId !== prevTplId || Object.keys(finalCustomPrices).length === 0)) {
+                finalCustomPrices = JSON.parse(JSON.stringify(selectedTpl.prices || {}));
+            }
+
             const clientData = {
                 id, 
                 name: document.getElementById('clientName').value,
@@ -3070,7 +3211,9 @@
                 address: document.getElementById('clientAddress').value,
                 forceTenPcs: Boolean(document.getElementById('clientForceTenPcs')?.checked),
                 amdPerPiece: Boolean(document.getElementById('clientAmdPerPiece')?.checked),
-                customPrices: existingClient ? (existingClient.customPrices || {}) : {}
+                priceTemplateId: selectedTpl ? selectedTpl.id : '',
+                priceTemplateName: selectedTpl ? selectedTpl.name : '',
+                customPrices: finalCustomPrices
             };
 
             db.ref('clients/' + id).set(clientData).then(() => {
@@ -3112,6 +3255,7 @@
                         </td>
                         <td style="text-align:center;">
                             <button class="btn btn-outline btn-sm" onclick="openClientPricesModal('${c.id}')">⚙️ Прайс</button>
+                            ${c.priceTemplateName ? `<div style="font-size:0.72rem; color:#2e7d32; margin-top:2px; font-weight:600;">${c.priceTemplateName}</div>` : ''}
                         </td>
                         <td>
                             <button class="btn btn-outline btn-sm" onclick="openAddClientForm('${c.id}')">✏️</button>
@@ -3279,7 +3423,7 @@
                     // Сначала закрываем верхнее окно (документ, редактирование, прайс)
                     const topModals = [
                         'printInvoiceModal', 'printSt1InvoiceModal', 'printWarehouseInvoiceModal', 'printPackingModal',
-                        'saveOrderModal', 'clientPricesModal', 'clientSalesModal', 'boxSettingsModal', 'printProcurementModal'
+                        'saveOrderModal', 'clientPricesModal', 'priceTemplatesModal', 'clientSalesModal', 'boxSettingsModal', 'printProcurementModal'
                     ];
                     const openTop = topModals.find(id => document.getElementById(id)?.classList.contains('active'));
                     if (openTop) {
@@ -4008,6 +4152,516 @@
                 editedBy: editor,
                 editedAt: editTime
             });
+        };
+
+    
+        // --- ШАБЛОНЫ ПРАЙС-ЛИСТОВ (ЕДИНЫЙ ВВОД ЦЕН ДЛЯ КЛИЕНТОВ) ---
+        db.ref('priceTemplates').on('value', (s) => {
+            priceTemplates = s.val() ? Object.values(s.val()) : [];
+            try { localStorage.setItem('rosegarden_cached_price_templates', JSON.stringify(priceTemplates)); } catch(e) {}
+            if (document.getElementById('priceTemplatesModal')?.classList.contains('active')) {
+                renderPriceTemplatesTable();
+            }
+            if (document.getElementById('clientPricesModal')?.classList.contains('active')) {
+                const curSel = document.getElementById('clientPricesTemplateSelect')?.value || '';
+                populatePriceTemplateSelect('clientPricesTemplateSelect', curSel);
+            }
+            if (document.getElementById('addClientSection')?.style.display === 'block') {
+                const curSel = document.getElementById('clientPriceTemplateSelect')?.value || '';
+                populatePriceTemplateSelect('clientPriceTemplateSelect', curSel);
+            }
+        });
+
+        function getPriceCombinations() {
+            const combinations = [
+                { category: 'Одноголовая', size: '30 см' },
+                { category: 'Одноголовая', size: '40 см' },
+                { category: 'Одноголовая', size: '50 см' },
+                { category: 'Одноголовая', size: '60 см' },
+                { category: 'Одноголовая', size: '70 см' },
+                { category: 'Одноголовая', size: '80 см' },
+                { category: 'Одноголовая', size: '90 см' },
+                { category: 'Одноголовая', size: '100 см' },
+                { category: 'Кустовая', size: '50 см' },
+                { category: 'Кустовая', size: '60 см' },
+                { category: 'Кустовая', size: '70 см' },
+                { category: 'Эксклюзивная', size: '60 см' },
+                { category: 'Эксклюзивная', size: '70 см' }
+            ];
+            flowers.forEach(f => {
+                if (!combinations.some(c => c.category === (f.category || 'Одноголовая') && c.size === (f.size || '60 см'))) {
+                    combinations.push({ category: f.category || 'Одноголовая', size: f.size || '60 см' });
+                }
+            });
+            return combinations;
+        }
+
+        function populatePriceTemplateSelect(selectId, selectedVal) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const defaultLabel = selectId === 'clientPriceTemplateSelect'
+                ? '-- Без шаблона (индивидуальные цены) --'
+                : '-- Выберите прайс-лист --';
+            sel.innerHTML = `<option value="">${defaultLabel}</option>`;
+            priceTemplates.forEach(t => {
+                sel.innerHTML += `<option value="${t.id}" ${t.id === selectedVal ? 'selected' : ''}>${t.name}</option>`;
+            });
+        }
+
+        window.openPriceTemplatesModal = function() {
+            document.getElementById('priceTemplatesModal').classList.add('active');
+            document.getElementById('priceTemplateEditorSection').style.display = 'none';
+            document.getElementById('applyTemplateToClientsSection').style.display = 'none';
+            renderPriceTemplatesTable();
+        };
+
+        window.closePriceTemplatesModal = function() {
+            document.getElementById('priceTemplatesModal').classList.remove('active');
+        };
+
+        function renderPriceTemplatesTable() {
+            const tbody = document.getElementById('priceTemplatesTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (!priceTemplates || priceTemplates.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#888; padding:1.2rem;">Пока нет сохранённых прайс-листов. Нажмите «+ Новый прайс-лист», чтобы создать первый.</td></tr>';
+                return;
+            }
+
+            priceTemplates.forEach(t => {
+                const filledCount = t.prices ? Object.keys(t.prices).length : 0;
+                const linkedClientsCount = clients.filter(c => c.priceTemplateId === t.id).length;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${t.name}</strong></td>
+                        <td style="text-align:center;">${filledCount} поз.</td>
+                        <td style="text-align:center;"><strong>${linkedClientsCount}</strong></td>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="btn btn-success btn-sm" onclick="openApplyTemplateToClients('${t.id}')" title="Выбрать клиентов и заполнить им цены из этого прайса">👥 Выбрать клиентов</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="openPriceTemplateEditor('${t.id}')">✏️ Изменить</button>
+                            <button type="button" class="btn btn-dark btn-sm" onclick="deletePriceTemplate('${t.id}')">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.openPriceTemplateEditor = function(tplId = '') {
+            document.getElementById('applyTemplateToClientsSection').style.display = 'none';
+            document.getElementById('priceTemplateEditorSection').style.display = 'block';
+            const tpl = tplId ? priceTemplates.find(t => t.id === tplId) : null;
+
+            document.getElementById('editingPriceTemplateId').value = tpl ? tpl.id : '';
+            document.getElementById('priceTemplateFormTitle').innerText = tpl ? ('✏️ Редактирование прайса: ' + tpl.name) : '➕ Новый прайс-лист';
+            document.getElementById('priceTemplateNameInput').value = tpl ? tpl.name : '';
+            document.getElementById('syncLinkedClientsWrap').style.display = tpl ? 'block' : 'none';
+            document.getElementById('syncLinkedClientsCheckbox').checked = true;
+
+            const combinations = getPriceCombinations();
+            const tbody = document.getElementById('priceTemplateEditorTableBody');
+            tbody.innerHTML = '';
+
+            combinations.forEach(comb => {
+                const key = `${comb.category}_${comb.size}`.replace(/\s+/g, '_');
+                const saved = (tpl && tpl.prices && tpl.prices[key]) ? tpl.prices[key] : null;
+                const savedAmd = saved ? (saved.amdPrice || '') : '';
+                const savedUsd = saved ? (saved.usdPrice || '') : '';
+                const savedEur = saved ? (saved.eurPrice || '') : '';
+                const savedCurr = saved ? (saved.currency || 'AMD') : 'AMD';
+
+                tbody.innerHTML += `
+                    <tr data-key="${key}">
+                        <td><strong>${comb.category}</strong> (${comb.size})</td>
+                        <td><input type="number" step="any" class="form-control tpl-price-amd" value="${savedAmd}" placeholder="Цена AMD"></td>
+                        <td><input type="number" step="any" class="form-control tpl-price-usd" value="${savedUsd}" placeholder="Цена USD"></td>
+                        <td><input type="number" step="any" class="form-control tpl-price-eur" value="${savedEur}" placeholder="Цена EUR"></td>
+                        <td>
+                            <select class="form-control tpl-price-curr" style="width:90px;">
+                                <option value="AMD" ${savedCurr==='AMD'?'selected':''}>AMD</option>
+                                <option value="USD" ${savedCurr==='USD'?'selected':''}>USD</option>
+                                <option value="EUR" ${savedCurr==='EUR'?'selected':''}>EUR</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+        };
+
+        window.closePriceTemplateEditor = function() {
+            document.getElementById('priceTemplateEditorSection').style.display = 'none';
+        };
+
+        window.applyBulkCurrencyToTemplate = function() {
+            const curr = document.getElementById('bulkTplCurrencySelect')?.value || 'AMD';
+            document.querySelectorAll('#priceTemplateEditorTableBody .tpl-price-curr').forEach(sel => {
+                sel.value = curr;
+            });
+        };
+
+        window.savePriceTemplate = function() {
+            const name = (document.getElementById('priceTemplateNameInput')?.value || '').trim();
+            if (!name) return alert('Введите название прайс-листа!');
+
+            const editId = document.getElementById('editingPriceTemplateId').value;
+            const id = editId || ('PTPL-' + Date.now().toString().slice(-6));
+            const rows = document.querySelectorAll('#priceTemplateEditorTableBody tr');
+            const prices = {};
+
+            rows.forEach(row => {
+                const key = row.getAttribute('data-key');
+                const amdVal = row.querySelector('.tpl-price-amd').value;
+                const usdVal = row.querySelector('.tpl-price-usd').value;
+                const eurVal = row.querySelector('.tpl-price-eur').value;
+                const currVal = row.querySelector('.tpl-price-curr').value;
+
+                if (amdVal || usdVal || eurVal) {
+                    prices[key] = {
+                        amdPrice: amdVal ? Number(amdVal) : 0,
+                        usdPrice: usdVal ? Number(usdVal) : 0,
+                        eurPrice: eurVal ? Number(eurVal) : 0,
+                        currency: currVal
+                    };
+                }
+            });
+
+            const tplData = { id, name, prices };
+            db.ref('priceTemplates/' + id).set(tplData).then(() => {
+                const shouldSync = editId && document.getElementById('syncLinkedClientsCheckbox')?.checked;
+                if (shouldSync) {
+                    const linked = clients.filter(c => c.priceTemplateId === id);
+                    if (linked.length > 0) {
+                        const updates = {};
+                        linked.forEach(c => {
+                            updates['clients/' + c.id + '/customPrices'] = prices;
+                            updates['clients/' + c.id + '/priceTemplateName'] = name;
+                        });
+                        db.ref().update(updates);
+                    }
+                }
+                closePriceTemplateEditor();
+                renderPriceTemplatesTable();
+                alert('Прайс-лист успешно сохранён!');
+            }).catch(err => alert('Ошибка сохранения: ' + err.message));
+        };
+
+        window.deletePriceTemplate = function(id) {
+            const tpl = priceTemplates.find(t => t.id === id);
+            if (!confirm(`Удалить прайс-лист «${tpl ? tpl.name : id}»? Уже заполненные цены у клиентов сохранятся.`)) return;
+            db.ref('priceTemplates/' + id).remove();
+        };
+
+        window.openApplyTemplateToClients = function(tplId) {
+            const tpl = priceTemplates.find(t => t.id === tplId);
+            if (!tpl) return;
+            document.getElementById('priceTemplateEditorSection').style.display = 'none';
+            document.getElementById('applyTemplateToClientsSection').style.display = 'block';
+            document.getElementById('applyTplIdInput').value = tpl.id;
+            document.getElementById('applyTplNameLabel').innerText = tpl.name;
+
+            const container = document.getElementById('applyTplClientsList');
+            container.innerHTML = '';
+            if (!clients || clients.length === 0) {
+                container.innerHTML = '<div style="color:#888; font-size:0.85rem;">Список клиентов пуст</div>';
+                return;
+            }
+            clients.forEach(c => {
+                const isLinked = c.priceTemplateId === tpl.id;
+                container.innerHTML += `
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.86rem; padding:4px 6px; border-radius:6px; background:${isLinked ? '#dcfce7' : '#f8fafc'};">
+                        <input type="checkbox" class="apply-tpl-client-cb" value="${c.id}" ${isLinked ? 'checked' : ''} style="width:16px; height:16px;">
+                        <span><strong>${c.name}</strong>${c.city ? ' (' + c.city + ')' : ''}</span>
+                    </label>
+                `;
+            });
+        };
+
+        window.closeApplyTemplateSection = function() {
+            document.getElementById('applyTemplateToClientsSection').style.display = 'none';
+        };
+
+        window.toggleAllApplyTplClients = function(checked) {
+            document.querySelectorAll('.apply-tpl-client-cb').forEach(cb => cb.checked = checked);
+        };
+
+        window.confirmApplyTemplateToClients = function() {
+            const tplId = document.getElementById('applyTplIdInput').value;
+            const tpl = priceTemplates.find(t => t.id === tplId);
+            if (!tpl) return;
+
+            const selectedIds = Array.from(document.querySelectorAll('.apply-tpl-client-cb:checked')).map(cb => cb.value);
+            if (selectedIds.length === 0) return alert('Выберите хотя бы одного клиента!');
+
+            const updates = {};
+            selectedIds.forEach(cid => {
+                updates['clients/' + cid + '/customPrices'] = tpl.prices || {};
+                updates['clients/' + cid + '/priceTemplateId'] = tpl.id;
+                updates['clients/' + cid + '/priceTemplateName'] = tpl.name;
+            });
+
+            db.ref().update(updates).then(() => {
+                closeApplyTemplateSection();
+                renderPriceTemplatesTable();
+                if (document.getElementById('clientsModal')?.classList.contains('active')) {
+                    renderClientsTable();
+                }
+                alert(`Прайс-лист «${tpl.name}» успешно применён к выбранным клиентам (${selectedIds.length} шт.)!`);
+            }).catch(err => alert('Ошибка применения: ' + err.message));
+        };
+
+        window.applySelectedTemplateToClientPricesForm = function() {
+            const tplId = document.getElementById('clientPricesTemplateSelect')?.value;
+            if (!tplId) return alert('Выберите прайс-лист из списка!');
+            const tpl = priceTemplates.find(t => t.id === tplId);
+            if (!tpl) return;
+
+            const rows = document.querySelectorAll('#clientPricesTableBody tr');
+            rows.forEach(row => {
+                const key = row.getAttribute('data-key');
+                const p = (tpl.prices && tpl.prices[key]) ? tpl.prices[key] : null;
+                row.querySelector('.price-amd').value = p && p.amdPrice ? p.amdPrice : '';
+                row.querySelector('.price-usd').value = p && p.usdPrice ? p.usdPrice : '';
+                row.querySelector('.price-eur').value = p && p.eurPrice ? p.eurPrice : '';
+                row.querySelector('.price-curr').value = p && p.currency ? p.currency : 'AMD';
+            });
+
+            // Сохраняем привязку шаблона при нажатии "Сохранить цены клиента"
+            const clientId = document.getElementById('pricingClientId').value;
+            if (clientId) {
+                db.ref('clients/' + clientId).update({
+                    priceTemplateId: tpl.id,
+                    priceTemplateName: tpl.name
+                });
+            }
+            alert(`Цены из прайс-листа «${tpl.name}» подставлены! Нажмите «💾 Сохранить цены клиента» для подтверждения.`);
+        };
+
+    
+        // --- СВОДНЫЙ ИНВОЙС ПО ВСЕМ ПРОДАЖАМ КЛИЕНТА (EN / СТ-1 RU) ---
+        window.printClientAllSalesInvoice = function(lang) {
+            if (!activeSalesClientId) return;
+            const client = clients.find(c => c.id === activeSalesClientId);
+            if (!client) return;
+
+            const cOrders = orders.filter(o =>
+                (o.clientId === client.id ||
+                (o.clientName && o.clientName.trim().toLowerCase() === client.name.trim().toLowerCase())) &&
+                o.status !== 'Отменен'
+            );
+
+            if (cOrders.length === 0) {
+                return alert('У этого клиента нет активных заказов для формирования общего инвойса!');
+            }
+
+            // Группируем одинаковые позиции (сорт + размер + цена + валюта) по всем заказам клиента
+            const groupedMap = {};
+            let totalBoxes = 0;
+
+            cOrders.forEach(o => {
+                totalBoxes += Number(o.totalBoxes) > 0 ? Number(o.totalBoxes) : (o.items ? o.items.length : 0);
+                (o.items || []).forEach(item => {
+                    const f = flowers.find(fl => fl.id === item.flowerId) || flowers.find(fl => fl.name === item.name);
+                    const pcsPerPack = client.forceTenPcs ? 10 : (item.pcsPerPack || (f ? f.pcsPerPack : 15) || 15);
+                    const cat = f ? f.category : (item.category || 'Одноголовая');
+                    const size = f ? f.size : (item.size || '60 см');
+                    const keyPrice = `${cat}_${size}`.replace(/\s+/g, '_');
+
+                    let pricePerPcs = Number(item.price || 0);
+                    let currency = item.currency || 'AMD';
+
+                    if (pricePerPcs === 0 && client.customPrices && client.customPrices[keyPrice]) {
+                        const cp = client.customPrices[keyPrice];
+                        if (cp.currency === 'EUR' && Number(cp.eurPrice) > 0) {
+                            pricePerPcs = Number(cp.eurPrice);
+                            currency = 'EUR';
+                        } else if (cp.currency === 'USD' && Number(cp.usdPrice) > 0) {
+                            pricePerPcs = Number(cp.usdPrice);
+                            currency = 'USD';
+                        } else if (Number(cp.amdPrice) > 0) {
+                            pricePerPcs = Number(cp.amdPrice);
+                            currency = 'AMD';
+                        } else if (Number(cp.usdPrice) > 0) {
+                            pricePerPcs = Number(cp.usdPrice);
+                            currency = 'USD';
+                        } else if (Number(cp.eurPrice) > 0) {
+                            pricePerPcs = Number(cp.eurPrice);
+                            currency = 'EUR';
+                        }
+                    }
+
+                    const cleanName = (item.name || '').trim();
+                    const gKey = `${cleanName.toLowerCase()}_${size}_${pricePerPcs}_${currency}`;
+                    if (!groupedMap[gKey]) {
+                        groupedMap[gKey] = {
+                            flowerId: item.flowerId,
+                            name: cleanName,
+                            category: cat,
+                            size: size,
+                            pcsPerPack: pcsPerPack,
+                            packs: 0,
+                            price: pricePerPcs,
+                            currency: currency
+                        };
+                    }
+                    groupedMap[gKey].packs += Number(item.packs || 0);
+                });
+            });
+
+            const mergedItems = Object.values(groupedMap);
+            if (mergedItems.length === 0) {
+                return alert('В заказах клиента нет позиций для формирования инвойса!');
+            }
+
+            const todayStr = new Date().toLocaleDateString('ru-RU');
+            const summaryInvId = 'ALL-' + client.id.replace(/^CLI-/, '');
+
+            let totalAmountUsd = 0;
+            let totalAmountAmd = 0;
+            let totalAmountEur = 0;
+            let totalUnits = 0;
+            let totalPacks = 0;
+            let hasAmdItems = false;
+            let autoNetoKg = 0;
+            const renderedRows = [];
+
+            mergedItems.forEach(item => {
+                const fl = flowers.find(f => f.id === item.flowerId) || flowers.find(f => f.name === item.name);
+                const packs = Number(item.packs || 0);
+                const pcsPerPack = item.pcsPerPack || 15;
+                const totalPieces = packs * pcsPerPack;
+                totalUnits += totalPieces;
+                totalPacks += packs;
+
+                const sum = (item.currency === 'AMD' && !client.amdPerPiece) ? (packs * item.price) : (totalPieces * item.price);
+                if (item.currency === 'EUR') totalAmountEur += sum;
+                else if (item.currency === 'USD') totalAmountUsd += sum;
+                else {
+                    totalAmountAmd += sum;
+                    hasAmdItems = true;
+                }
+
+                if (fl && fl.weightPack && Number(fl.weightPack) > 0) {
+                    autoNetoKg += packs * Number(fl.weightPack);
+                } else if (fl && fl.weightPiece && Number(fl.weightPiece) > 0) {
+                    autoNetoKg += (totalPieces * Number(fl.weightPiece)) / 1000;
+                }
+
+                const sizeNum = item.size ? item.size.replace(/[^0-9]/g, '') : '60';
+                const sym = item.currency === 'USD' ? '$' : (item.currency === 'EUR' ? '€' : '');
+                const formattedPrice = `${sym}${Number(item.price).toFixed(2).replace('.', ',')}`;
+                const formattedSum = `${sym}${Number(sum).toFixed(2).replace('.', ',')}`;
+                const cleanVariety = (item.name || '').replace(/^Роза\s+/i, '');
+
+                renderedRows.push({ cleanVariety, sizeNum, packs, totalPieces, formattedPrice, formattedSum });
+            });
+
+            const showPacks = hasAmdItems || (totalAmountEur === 0 && totalAmountUsd === 0);
+            const mainCurrencySymbol = totalAmountEur > 0 ? '€' : (totalAmountUsd > 0 ? '$' : '֏');
+            const mainTotalValue = totalAmountEur > 0 ? totalAmountEur : (totalAmountUsd > 0 ? totalAmountUsd : totalAmountAmd);
+            const boxTare = Number(currentBoxSettings.weightKg || 2.8);
+            const autoBrutoKg = autoNetoKg > 0 ? (autoNetoKg + (totalBoxes * boxTare)) : 0;
+
+            const setField = (valId, val) => {
+                const cleanVal = (val || '').trim();
+                const el = document.getElementById(valId);
+                if (el) {
+                    el.innerText = cleanVal || '---';
+                    checkEmptyPrint(el);
+                }
+            };
+
+            if (lang === 'en') {
+                document.getElementById('customInvNumber').value = summaryInvId;
+                document.getElementById('customInvDate').value = todayStr;
+                setField('invClientName', client.name);
+                setField('invClientReg', client.regNo);
+                setField('invClientLicense', client.license);
+                setField('invClientDcci', client.dcci);
+                setField('invClientAddress', client.address);
+
+                const invPacksHeader = document.getElementById('invPacksHeader');
+                const invTopTotalPacksRow = document.getElementById('invTopTotalPacksRow');
+                if (invPacksHeader) {
+                    invPacksHeader.style.display = showPacks ? '' : 'none';
+                    invPacksHeader.classList.toggle('no-print', !showPacks);
+                }
+                if (invTopTotalPacksRow) {
+                    invTopTotalPacksRow.style.display = showPacks ? '' : 'none';
+                    invTopTotalPacksRow.classList.toggle('no-print', !showPacks);
+                }
+                const invTopTotalPacksEl = document.getElementById('invTopTotalPacks');
+                if (invTopTotalPacksEl) invTopTotalPacksEl.innerText = totalPacks;
+
+                const tbody = document.getElementById('invItemsTableBody');
+                tbody.innerHTML = '';
+                renderedRows.forEach(r => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="border:1px solid #333; padding:5px 8px;">${r.cleanVariety}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.sizeNum}</td>
+                            ${showPacks ? `<td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.packs}</td>` : ''}
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.totalPieces}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedPrice}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedSum}</td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('invTopAmountUsd').innerText = `${mainCurrencySymbol}${Number(mainTotalValue).toFixed(2).replace('.', ',')}`;
+                document.getElementById('invTopTotalUnits').innerText = totalUnits;
+                document.getElementById('inputBoxes').value = totalBoxes;
+                if (autoNetoKg > 0) {
+                    document.getElementById('inputNeto').value = Number(autoNetoKg.toFixed(2)).toLocaleString('ru-RU');
+                    document.getElementById('inputBruto').value = Number(autoBrutoKg.toFixed(2)).toLocaleString('ru-RU');
+                }
+                document.getElementById('printInvoiceModal').classList.add('active');
+            } else {
+                document.getElementById('st1InvOrderId').innerText = summaryInvId;
+                document.getElementById('st1InvOrderDate').innerText = todayStr;
+                setField('st1InvClientName', client.name);
+                setField('st1InvClientReg', client.regNo);
+                setField('st1InvClientLicense', client.license);
+                setField('st1InvClientDcci', client.dcci);
+                setField('st1InvClientAddress', client.address);
+
+                const st1PacksHeader = document.getElementById('st1InvPacksHeader');
+                const st1TopPacksRow = document.getElementById('st1InvTopPacksRow');
+                if (st1PacksHeader) {
+                    st1PacksHeader.style.display = showPacks ? '' : 'none';
+                    st1PacksHeader.classList.toggle('no-print', !showPacks);
+                }
+                if (st1TopPacksRow) {
+                    st1TopPacksRow.style.display = showPacks ? '' : 'none';
+                    st1TopPacksRow.classList.toggle('no-print', !showPacks);
+                }
+                const st1TopPacksEl = document.getElementById('st1InvTopPacks');
+                if (st1TopPacksEl) st1TopPacksEl.innerText = totalPacks;
+
+                const tbody = document.getElementById('st1InvItemsTableBody');
+                tbody.innerHTML = '';
+                renderedRows.forEach(r => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="border:1px solid #333; padding:5px 8px; font-weight: bold;">Роза</td>
+                            <td style="border:1px solid #333; padding:5px 8px;">${r.cleanVariety}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.sizeNum}</td>
+                            ${showPacks ? `<td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.packs}</td>` : ''}
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.totalPieces}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedPrice}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedSum}</td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('st1InvTopAmount').innerText = `${mainCurrencySymbol}${Number(mainTotalValue).toFixed(2).replace('.', ',')}`;
+                document.getElementById('st1InvTopUnits').innerText = totalUnits;
+                document.getElementById('st1InputBoxes').value = totalBoxes;
+                if (autoNetoKg > 0) {
+                    document.getElementById('st1InputNeto').value = Number(autoNetoKg.toFixed(2)).toLocaleString('ru-RU');
+                    document.getElementById('st1InputBruto').value = Number(autoBrutoKg.toFixed(2)).toLocaleString('ru-RU');
+                }
+                document.getElementById('printSt1InvoiceModal').classList.add('active');
+            }
         };
 
     </script>
