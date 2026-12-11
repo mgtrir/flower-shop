@@ -1382,6 +1382,7 @@
         const db = firebase.database();
 
         let currentUser = null;
+        let currentUserName = '';
         let userRole = 'Blocked';
         let isRegisterMode = false;
         let flowers = [];
@@ -1528,12 +1529,14 @@
                     const userData = snapshot.val();
                     if (userData) {
                         userRole = userData.role || 'Blocked';
-                        document.getElementById('currentUserInfo').innerHTML = `👤 ${userData.name || user.email} (${getRoleBadge(userRole)})`;
+                        currentUserName = userData.name || user.email;
+                        document.getElementById('currentUserInfo').innerHTML = `👤 ${currentUserName} (${getRoleBadge(userRole)})`;
                         applyRolePermissions();
                     } else {
                         const isAdmin = user.email.includes('admin') || user.email === 'mgtir11@gmail.com';
                         userRole = isAdmin ? 'Admin' : 'Blocked';
-                        db.ref('users/' + user.uid).set({ email: user.email, name: user.email.split('@')[0], role: userRole });
+                        currentUserName = user.email.split('@')[0];
+                        db.ref('users/' + user.uid).set({ email: user.email, name: currentUserName, role: userRole });
                     }
                     document.getElementById('authOverlay').style.display = 'none';
                 });
@@ -2001,17 +2004,27 @@
                 return acc + cost;
             }, 0);
             
+            const existingOrder = editingId ? orders.find(o => o.id === editingId) : null;
+            const originalDate = (existingOrder && existingOrder.date) ? existingOrder.date : new Date().toLocaleDateString('ru-RU');
+
             const boxesInputVal = parseInt(document.getElementById('orderTotalBoxesInput')?.value, 10) || 0;
             const orderPayload = {
                 id: orderId, 
                 clientId: client.id, 
                 clientName: client.name, 
                 clientPhone: client.phone || '',
-                date: new Date().toLocaleDateString('ru-RU'), 
+                date: originalDate, 
                 totalPrice: totalPriceCalc, 
                 status: document.getElementById('orderStatusSelect').value, 
                 items: activeOrderItems
             };
+            if (editingId) {
+                orderPayload.editedBy = currentUserName || (currentUser ? currentUser.email : 'Сотрудник');
+                orderPayload.editedAt = new Date().toLocaleString('ru-RU', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
             if (boxesInputVal > 0) orderPayload.totalBoxes = boxesInputVal;
             if (activeOrderBoxPacking && activeOrderBoxPacking.length > 0) orderPayload.boxPacking = activeOrderBoxPacking;
 
@@ -2692,11 +2705,14 @@
                 tbody.innerHTML += `
                     <tr>
                         <td><strong>${o.id}</strong></td>
-                        <td>${o.date || '---'}</td>
+                        <td>
+                            <div>${o.date || '---'}</div>
+                            ${(o.editedBy || o.editedAt) ? `<div style="font-size:0.74rem; color:#64748b; margin-top:2px; line-height:1.25;">✏️ Изм.: ${o.editedBy || '---'}<br>${o.editedAt || ''}</div>` : ''}
+                        </td>
                         <td>${o.clientName || '---'}</td>
                         <td><strong>${Number(o.totalPrice || 0).toLocaleString()}</strong></td>
                         <td>
-                            <select onchange="db.ref('orders/${o.id}').update({status:this.value})" class="form-control" style="padding:2px; width:120px;">
+                            <select onchange="updateOrderStatus('${o.id}', this.value)" class="form-control" style="padding:2px; width:120px;">
                                 <option value="Новый" ${o.status==='Новый'?'selected':''}>Новый</option>
                                 <option value="В работе" ${o.status==='В работе'?'selected':''}>В работе</option>
                                 <option value="Выполнен" ${o.status==='Выполнен'?'selected':''}>Выполнен</option>
@@ -3373,7 +3389,10 @@
                 tbody.innerHTML += `
                     <tr>
                         <td><strong>${o.id}</strong></td>
-                        <td>${o.date || '---'}</td>
+                        <td>
+                            <div>${o.date || '---'}</div>
+                            ${(o.editedBy || o.editedAt) ? `<div style="font-size:0.74rem; color:#64748b; margin-top:2px; line-height:1.25;">✏️ Изм.: ${o.editedBy || '---'}<br>${o.editedAt || ''}</div>` : ''}
+                        </td>
                         <td style="text-align:center; font-weight:bold;">${orderPacks}</td>
                         <td style="text-align:center;">${orderPieces}</td>
                         <td style="font-weight:bold; color:var(--primary);">${orderSumDisplay}</td>
@@ -3975,6 +3994,20 @@
                 e.target.value = '';
             };
             reader.readAsArrayBuffer(file);
+        };
+
+    
+        window.updateOrderStatus = function(orderId, newStatus) {
+            const editor = currentUserName || (currentUser ? currentUser.email : 'Сотрудник');
+            const editTime = new Date().toLocaleString('ru-RU', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            db.ref('orders/' + orderId).update({
+                status: newStatus,
+                editedBy: editor,
+                editedAt: editTime
+            });
         };
 
     </script>
