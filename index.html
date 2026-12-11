@@ -111,7 +111,8 @@
         #clientSalesModal,
         #boxSettingsModal,
         #printProcurementModal,
-        #priceTemplatesModal {
+        #priceTemplatesModal,
+        #printAllClientInvoicesModal {
             z-index: 1200 !important;
         }
         .modal-content { background: white; border-radius: 12px; width: 100%; max-width: 1100px; max-height: 90vh; overflow-y: auto; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
@@ -150,7 +151,9 @@
 
         @media print {
             .hide-empty-print { display: none !important; }
-            #invoiceContent input, #st1InvoiceContent input {
+            .multi-invoice-page { page-break-after: always; break-after: page; border: none !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+            .multi-invoice-page:last-child { page-break-after: auto; break-after: auto; }
+            #invoiceContent input, #st1InvoiceContent input, #allClientInvoicesContent input {
                 border: none !important;
                 background: transparent !important;
                 box-shadow: none !important;
@@ -165,10 +168,11 @@
             #printInvoiceModal.active, #printInvoiceModal.active *,
             #printSt1InvoiceModal.active, #printSt1InvoiceModal.active *,
             #printPackingModal.active, #printPackingModal.active *,
-            #printProcurementModal.active, #printProcurementModal.active * {
+            #printProcurementModal.active, #printProcurementModal.active *,
+            #printAllClientInvoicesModal.active, #printAllClientInvoicesModal.active * {
                 visibility: visible !important;
             }
-            #printWarehouseInvoiceModal.active, #printInvoiceModal.active, #printSt1InvoiceModal.active, #printPackingModal.active, #printProcurementModal.active {
+            #printWarehouseInvoiceModal.active, #printInvoiceModal.active, #printSt1InvoiceModal.active, #printPackingModal.active, #printProcurementModal.active, #printAllClientInvoicesModal.active {
                 position: absolute !important;
                 left: 0 !important;
                 top: 0 !important;
@@ -180,21 +184,22 @@
                 padding: 10mm 12mm !important;
                 display: block !important;
             }
-            #printWarehouseInvoiceModal.active *, #printInvoiceModal.active *, #printSt1InvoiceModal.active *, #printPackingModal.active * {
+            #printWarehouseInvoiceModal.active *, #printInvoiceModal.active *, #printSt1InvoiceModal.active *, #printPackingModal.active *, #printAllClientInvoicesModal.active * {
                 display: revert !important;
             }
-            #printWarehouseInvoiceModal.active table, #printInvoiceModal.active table, #printSt1InvoiceModal.active table, #printPackingModal.active table, #printProcurementModal.active table {
+            #printWarehouseInvoiceModal.active table, #printInvoiceModal.active table, #printSt1InvoiceModal.active table, #printPackingModal.active table, #printProcurementModal.active table, #printAllClientInvoicesModal.active table {
                 display: table !important;
                 width: 100% !important;
             }
-            #printWarehouseInvoiceModal.active tr, #printInvoiceModal.active tr, #printSt1InvoiceModal.active tr, #printPackingModal.active tr, #printProcurementModal.active tr {
+            #printWarehouseInvoiceModal.active tr, #printInvoiceModal.active tr, #printSt1InvoiceModal.active tr, #printPackingModal.active tr, #printProcurementModal.active tr, #printAllClientInvoicesModal.active tr {
                 display: table-row !important;
             }
             #printWarehouseInvoiceModal.active th, #printWarehouseInvoiceModal.active td,
             #printInvoiceModal.active th, #printInvoiceModal.active td,
             #printSt1InvoiceModal.active th, #printSt1InvoiceModal.active td,
             #printPackingModal.active th, #printPackingModal.active td,
-            #printProcurementModal.active th, #printProcurementModal.active td {
+            #printProcurementModal.active th, #printProcurementModal.active td,
+            #printAllClientInvoicesModal.active th, #printAllClientInvoicesModal.active td {
                 display: table-cell !important;
             }
             .modal-content {
@@ -220,7 +225,9 @@
             #printPackingModal.active .no-print,
             #printPackingModal.active .no-print *,
             #printProcurementModal.active .no-print,
-            #printProcurementModal.active .no-print * {
+            #printProcurementModal.active .no-print *,
+            #printAllClientInvoicesModal.active .no-print,
+            #printAllClientInvoicesModal.active .no-print * {
                 display: none !important;
                 visibility: hidden !important;
                 height: 0 !important;
@@ -586,8 +593,10 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem; flex-wrap:wrap; gap:8px;">
                 <h3 style="font-size:1rem; color:#333;">Список заказов клиента:</h3>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button class="btn btn-outline btn-sm" onclick="printClientAllSalesInvoice('en')" title="Сформировать общий инвойс по всем продажам клиента (EN) для печати / сохранения в PDF">📄 Общий Инвойс (EN)</button>
-                    <button class="btn btn-success btn-sm" onclick="printClientAllSalesInvoice('ru')" title="Сформировать общий инвойс по всем продажам клиента (СТ-1 RU) для печати / сохранения в PDF">📄 Общий Инвойс (СТ-1 RU)</button>
+                    <button class="btn btn-outline btn-sm" onclick="printClientSeparateInvoices('en')" title="Открыть все инвойсы клиента по отдельности (каждый заказ на отдельном листе) для печати / PDF">📑 Все инвойсы отдельно (EN)</button>
+                    <button class="btn btn-success btn-sm" onclick="printClientSeparateInvoices('ru')" title="Открыть все инвойсы клиента по отдельности СТ-1 (каждый заказ на отдельном листе) для печати / PDF">📑 Все инвойсы отдельно (СТ-1)</button>
+                    <button class="btn btn-outline btn-sm" onclick="printClientAllSalesInvoice('en')" title="Сформировать один общий сводный инвойс по всем продажам клиента (EN)">📄 Сводный (EN)</button>
+                    <button class="btn btn-outline btn-sm" onclick="printClientAllSalesInvoice('ru')" title="Сформировать один общий сводный инвойс по всем продажам клиента (СТ-1 RU)">📄 Сводный (СТ-1)</button>
                     <button class="btn btn-dark btn-sm" onclick="exportClientSalesExcel()">📊 Выгрузить в Excel (.xlsx)</button>
                 </div>
             </div>
@@ -843,6 +852,25 @@
             <div style="display:flex; gap:10px; margin-top:2rem;" class="no-print">
                 <button class="btn btn-success" style="flex:1;" onclick="window.print()">🖨️ Печать ST-1 Инвойса</button>
                 <button class="btn btn-dark" onclick="closeSt1PrintModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ПАКЕТНАЯ ПЕЧАТЬ ВСЕХ ИНВОЙСОВ КЛИЕНТА ПО ОТДЕЛЬНОСТИ (КАЖДЫЙ ЗАКАЗ НА СВОЕМ ЛИСТЕ) -->
+    <div class="modal" id="printAllClientInvoicesModal">
+        <div class="modal-content" style="max-width: 820px; padding: 1.5rem; background: #fff;">
+            <div class="modal-header no-print">
+                <h2 id="allInvoicesModalTitle">📑 Все инвойсы клиента по отдельности</h2>
+                <button class="close-btn" onclick="closeAllClientInvoicesModal()">&times;</button>
+            </div>
+            <p class="no-print" style="font-size:0.85rem; color:#555; margin-bottom:1rem;">
+                Каждый заказ оформлен как отдельный инвойс и при печати / сохранении в PDF автоматически пойдёт с нового листа. Любой текст можно отредактировать прямо здесь.
+            </p>
+            <div id="allClientInvoicesContent" contenteditable="true" spellcheck="false" style="color:#000; font-size:0.9rem; outline:none;"></div>
+            <div style="display:flex; gap:10px; margin-top:2rem;" class="no-print">
+                <button class="btn btn-success" style="flex:1;" onclick="window.print()">🖨️ Печать / Сохранить все в PDF</button>
+                <button class="btn btn-dark" onclick="closeAllClientInvoicesModal()">Закрыть</button>
             </div>
         </div>
     </div>
@@ -3422,7 +3450,7 @@
                 if (e.key === 'Escape') {
                     // Сначала закрываем верхнее окно (документ, редактирование, прайс)
                     const topModals = [
-                        'printInvoiceModal', 'printSt1InvoiceModal', 'printWarehouseInvoiceModal', 'printPackingModal',
+                        'printInvoiceModal', 'printSt1InvoiceModal', 'printAllClientInvoicesModal', 'printWarehouseInvoiceModal', 'printPackingModal',
                         'saveOrderModal', 'clientPricesModal', 'priceTemplatesModal', 'clientSalesModal', 'boxSettingsModal', 'printProcurementModal'
                     ];
                     const openTop = topModals.find(id => document.getElementById(id)?.classList.contains('active'));
@@ -4662,6 +4690,318 @@
                 }
                 document.getElementById('printSt1InvoiceModal').classList.add('active');
             }
+        };
+
+    
+        // --- ВСЕ ИНВОЙСЫ КЛИЕНТА ПО ОТДЕЛЬНОСТИ (КАЖДЫЙ ЗАКАЗ НА ОТДЕЛЬНОМ ЛИСТЕ) ---
+        window.closeAllClientInvoicesModal = function() {
+            document.getElementById('printAllClientInvoicesModal').classList.remove('active');
+        };
+
+        window.printClientSeparateInvoices = function(lang) {
+            if (!activeSalesClientId) return;
+            const client = clients.find(c => c.id === activeSalesClientId);
+            if (!client) return;
+
+            const cOrders = orders.filter(o =>
+                (o.clientId === client.id ||
+                (o.clientName && o.clientName.trim().toLowerCase() === client.name.trim().toLowerCase())) &&
+                o.status !== 'Отменен'
+            );
+
+            if (cOrders.length === 0) {
+                return alert('У этого клиента нет активных заказов для печати инвойсов!');
+            }
+
+            // Сортируем по дате (от старых к новым, чтобы шли по порядку)
+            cOrders.sort((a, b) => parseOrderDateTimestamp(a.date) - parseOrderDateTimestamp(b.date));
+
+            const container = document.getElementById('allClientInvoicesContent');
+            container.innerHTML = '';
+
+            const boxTare = Number(currentBoxSettings.weightKg || 2.8);
+
+            cOrders.forEach((order, orderIdx) => {
+                let totalAmountUsd = 0;
+                let totalAmountAmd = 0;
+                let totalAmountEur = 0;
+                let totalUnits = 0;
+                let totalPacks = 0;
+                let hasAmdItems = false;
+                let autoNetoKg = 0;
+                const totalBoxes = Number(order.totalBoxes) > 0 ? Number(order.totalBoxes) : (order.items ? order.items.length : 0);
+                const renderedRows = [];
+
+                (order.items || []).forEach(item => {
+                    const f = flowers.find(fl => fl.id === item.flowerId) || flowers.find(fl => fl.name === item.name);
+                    const pcsPerPack = client.forceTenPcs ? 10 : (item.pcsPerPack || (f ? f.pcsPerPack : 15) || 15);
+                    const packs = Number(item.packs || 0);
+                    const totalPieces = packs * pcsPerPack;
+                    totalUnits += totalPieces;
+                    totalPacks += packs;
+
+                    const cat = f ? f.category : (item.category || 'Одноголовая');
+                    const size = f ? f.size : (item.size || '60 см');
+                    const key = `${cat}_${size}`.replace(/\s+/g, '_');
+
+                    let pricePerPcs = Number(item.price || 0);
+                    let currency = item.currency || 'AMD';
+
+                    if (pricePerPcs === 0 && client.customPrices && client.customPrices[key]) {
+                        const cp = client.customPrices[key];
+                        if (cp.currency === 'EUR' && Number(cp.eurPrice) > 0) {
+                            pricePerPcs = Number(cp.eurPrice);
+                            currency = 'EUR';
+                        } else if (cp.currency === 'USD' && Number(cp.usdPrice) > 0) {
+                            pricePerPcs = Number(cp.usdPrice);
+                            currency = 'USD';
+                        } else if (Number(cp.amdPrice) > 0) {
+                            pricePerPcs = Number(cp.amdPrice);
+                            currency = 'AMD';
+                        } else if (Number(cp.usdPrice) > 0) {
+                            pricePerPcs = Number(cp.usdPrice);
+                            currency = 'USD';
+                        } else if (Number(cp.eurPrice) > 0) {
+                            pricePerPcs = Number(cp.eurPrice);
+                            currency = 'EUR';
+                        }
+                    }
+
+                    const sum = (currency === 'AMD' && !client.amdPerPiece) ? (packs * pricePerPcs) : (totalPieces * pricePerPcs);
+                    if (currency === 'EUR') totalAmountEur += sum;
+                    else if (currency === 'USD') totalAmountUsd += sum;
+                    else {
+                        totalAmountAmd += sum;
+                        hasAmdItems = true;
+                    }
+
+                    if (f && f.weightPack && Number(f.weightPack) > 0) {
+                        autoNetoKg += packs * Number(f.weightPack);
+                    } else if (f && f.weightPiece && Number(f.weightPiece) > 0) {
+                        autoNetoKg += (totalPieces * Number(f.weightPiece)) / 1000;
+                    }
+
+                    const sizeNum = size ? size.replace(/[^0-9]/g, '') : '60';
+                    const sym = currency === 'USD' ? '$' : (currency === 'EUR' ? '€' : '');
+                    const formattedPrice = `${sym}${Number(pricePerPcs).toFixed(2).replace('.', ',')}`;
+                    const formattedSum = `${sym}${Number(sum).toFixed(2).replace('.', ',')}`;
+                    const cleanVariety = (item.name || '').replace(/^Роза\s+/i, '');
+
+                    renderedRows.push({ cleanVariety, sizeNum, packs, totalPieces, formattedPrice, formattedSum });
+                });
+
+                const showPacks = hasAmdItems || (totalAmountEur === 0 && totalAmountUsd === 0);
+                const mainCurrencySymbol = totalAmountEur > 0 ? '€' : (totalAmountUsd > 0 ? '$' : '֏');
+                const mainTotalValue = totalAmountEur > 0 ? totalAmountEur : (totalAmountUsd > 0 ? totalAmountUsd : totalAmountAmd);
+                const totalAmountFormatted = `${mainCurrencySymbol}${Number(mainTotalValue).toFixed(2).replace('.', ',')}`;
+                const netoStr = autoNetoKg > 0 ? Number(autoNetoKg.toFixed(2)).toLocaleString('ru-RU') : '';
+                const brutoStr = autoNetoKg > 0 ? Number((autoNetoKg + (totalBoxes * boxTare)).toFixed(2)).toLocaleString('ru-RU') : '';
+
+                const clientRegLine = (client.regNo || '').trim() ? `<p>${lang === 'en' ? 'Registr No.' : 'Регистрационный №:'} ${client.regNo}</p>` : '';
+                const clientLicLine = (client.license || '').trim() ? `<p>${lang === 'en' ? 'Main License No.' : 'Лицензия №:'} ${client.license}</p>` : '';
+                const clientDcciLine = (client.dcci || '').trim() ? `<p>${lang === 'en' ? 'DCCI No.' : 'Таможенный код:'} ${client.dcci}</p>` : '';
+                const clientAddrLine = (client.address || '').trim() ? `<p>${lang === 'en' ? 'Address:' : 'Адрес:'} ${client.address}</p>` : '';
+
+                let pageHtml = '';
+                if (lang === 'en') {
+                    const rowsHtml = renderedRows.map(r => `
+                        <tr>
+                            <td style="border:1px solid #333; padding:5px 8px;">${r.cleanVariety}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.sizeNum}</td>
+                            ${showPacks ? `<td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.packs}</td>` : ''}
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.totalPieces}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedPrice}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedSum}</td>
+                        </tr>
+                    `).join('');
+
+                    pageHtml = `
+                        <div class="multi-invoice-page" style="padding: 1.2rem; margin-bottom: 1.5rem; border: 1px dashed #bbb; border-radius: 8px; background: #fff;">
+                            <div style="margin-bottom:0.8rem; border-bottom: 1px solid #ccc; padding-bottom: 8px; display:flex; justify-content:space-between; align-items:center;">
+                                <h2 style="font-size: 1.5rem; font-weight: bold; margin: 0; color: #000;">INVOICE</h2>
+                                <span class="no-print" style="font-size:0.78rem; color:#64748b; font-weight:600;">Инвойс ${orderIdx + 1} из ${cOrders.length}</span>
+                            </div>
+                            <div style="display:flex; justify-content:flex-end; margin-bottom:1rem; font-size: 0.9rem; text-align:right;">
+                                <div>
+                                    <p style="margin-bottom: 4px;"><strong>Invoice Number:</strong> ${order.id}</p>
+                                    <p><strong>Date:</strong> ${order.date || '---'}</p>
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:1.2rem; font-size: 0.85rem; line-height: 1.5;">
+                                <div style="width: 48%;">
+                                    <p style="font-weight: bold; font-size: 0.95rem; margin-bottom: 4px;">Rose Garden LLC</p>
+                                    <p>Tax Code: 02927742</p>
+                                    <p>Phone Number: +374 33 058 058</p>
+                                    <p>e-mail: info@rosegarden.am</p>
+                                    <p>Address: Armenia Yerevan Koryun 19</p>
+                                </div>
+                                <div style="width: 48%;">
+                                    <p style="font-weight: bold; font-size: 0.85rem;">Bill to:</p>
+                                    <p style="font-weight: bold; font-size: 0.95rem;">${client.name}</p>
+                                    ${clientRegLine}
+                                    ${clientLicLine}
+                                    ${clientDcciLine}
+                                    ${clientAddrLine}
+                                </div>
+                            </div>
+                            <table style="width:100%; border-collapse:collapse; margin-bottom:1.2rem; border: 1px solid #333; font-size: 0.85rem;">
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; width: 50%;"><strong>Amount Total</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right; width: 25%; font-weight: bold;">${totalAmountFormatted}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; width: 25%;">Total Value of Flowers</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Total Units</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right; font-weight: bold;">${totalUnits}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;">Total Number of Flowers</td>
+                                </tr>
+                                ${showPacks ? `
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Total Packs</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right; font-weight: bold;">${totalPacks}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;">Total Number of Packs</td>
+                                </tr>` : ''}
+                                ${brutoStr ? `
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Bruto kg</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right;">${brutoStr}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"></td>
+                                </tr>` : ''}
+                                ${netoStr ? `
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Neto kg</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right;">${netoStr}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"></td>
+                                </tr>` : ''}
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Total Boxes</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right; font-weight: bold;">${totalBoxes}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;">Total Number of Boxes</td>
+                                </tr>
+                            </table>
+                            <table style="width:100%; border-collapse:collapse; margin-bottom:1rem; border: 1px solid #333; font-size: 0.85rem;">
+                                <thead>
+                                    <tr style="background:#2b579a; color: white;">
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:left;">Description</th>
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 60px;">SM</th>
+                                        ${showPacks ? `<th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 65px;">Packs</th>` : ''}
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 80px;">Quantity</th>
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:right; width: 90px;">Price</th>
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:right; width: 100px;">Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                            <div style="display:flex; justify-content:space-between; margin-top:2.5rem; font-size:0.9rem; page-break-inside: avoid;">
+                                <div><p>Director</p></div>
+                                <div style="text-align:right;"><p>Armen Aghababyan</p></div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const rowsHtml = renderedRows.map(r => `
+                        <tr>
+                            <td style="border:1px solid #333; padding:5px 8px; font-weight: bold;">Роза</td>
+                            <td style="border:1px solid #333; padding:5px 8px;">${r.cleanVariety}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.sizeNum}</td>
+                            ${showPacks ? `<td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.packs}</td>` : ''}
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:center;">${r.totalPieces}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedPrice}</td>
+                            <td style="border:1px solid #333; padding:5px 8px; text-align:right;">${r.formattedSum}</td>
+                        </tr>
+                    `).join('');
+
+                    pageHtml = `
+                        <div class="multi-invoice-page" style="padding: 1.2rem; margin-bottom: 1.5rem; border: 1px dashed #bbb; border-radius: 8px; background: #fff;">
+                            <div style="margin-bottom:0.8rem; border-bottom: 1px solid #ccc; padding-bottom: 8px; display:flex; justify-content:space-between; align-items:center;">
+                                <h2 style="font-size: 1.5rem; font-weight: bold; margin: 0; color: #000;">ИНВОЙС</h2>
+                                <span class="no-print" style="font-size:0.78rem; color:#64748b; font-weight:600;">Инвойс ${orderIdx + 1} из ${cOrders.length}</span>
+                            </div>
+                            <div style="display:flex; justify-content:flex-end; margin-bottom:1rem; font-size: 0.9rem; text-align:right;">
+                                <div>
+                                    <p style="margin-bottom: 4px;"><strong>№ инвойса:</strong> ${order.id}</p>
+                                    <p><strong>Дата:</strong> ${order.date || '---'}</p>
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:1.2rem; font-size: 0.85rem; line-height: 1.5;">
+                                <div style="width: 48%;">
+                                    <p style="font-weight: bold; font-size: 0.95rem; margin-bottom: 4px;">ООО «Росе Гарден»</p>
+                                    <p>Налоговый код (ИНН): 02927742</p>
+                                    <p>Телефон: +374 33 058 058</p>
+                                    <p>Email: info@rosegarden.am</p>
+                                    <p>Адрес: Армения, г. Ереван, ул. Корюна 19</p>
+                                </div>
+                                <div style="width: 48%;">
+                                    <p style="font-weight: bold; font-size: 0.85rem;">Покупатель (Получатель):</p>
+                                    <p style="font-weight: bold; font-size: 0.95rem;">${client.name}</p>
+                                    ${clientRegLine}
+                                    ${clientLicLine}
+                                    ${clientDcciLine}
+                                    ${clientAddrLine}
+                                </div>
+                            </div>
+                            <table style="width:100%; border-collapse:collapse; margin-bottom:1.2rem; border: 1px solid #333; font-size: 0.85rem;">
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; width: 50%;"><strong>Общая стоимость</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right; width: 25%; font-weight: bold;">${totalAmountFormatted}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; width: 25%;">Сумма</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Общее кол-во штук</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right; font-weight: bold;">${totalUnits}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;">Штук</td>
+                                </tr>
+                                ${showPacks ? `
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Общее кол-во пачек</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right; font-weight: bold;">${totalPacks}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;">Пачек</td>
+                                </tr>` : ''}
+                                ${brutoStr ? `
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Брутто (кг)</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right;">${brutoStr}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"></td>
+                                </tr>` : ''}
+                                ${netoStr ? `
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Нетто (кг)</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right;">${netoStr}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"></td>
+                                </tr>` : ''}
+                                <tr>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;"><strong>Всего мест (коробок)</strong></td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px; text-align: right; font-weight: bold;">${totalBoxes}</td>
+                                    <td style="border: 1px solid #333; padding: 5px 10px;">Коробок</td>
+                                </tr>
+                            </table>
+                            <table style="width:100%; border-collapse:collapse; margin-bottom:1rem; border: 1px solid #333; font-size: 0.85rem;">
+                                <thead>
+                                    <tr style="background:#2b579a; color: white;">
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:left; width: 110px;">Наименование</th>
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:left;">Сорт / Вид</th>
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 60px;">Размер (см)</th>
+                                        ${showPacks ? `<th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 65px;">Пачек</th>` : ''}
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:center; width: 80px;">Количество</th>
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:right; width: 90px;">Цена</th>
+                                        <th style="border:1px solid #333; padding:6px 8px; text-align:right; width: 100px;">Сумма</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                            <div style="display:flex; justify-content:space-between; margin-top:2.5rem; font-size:0.9rem; page-break-inside: avoid;">
+                                <div><p>Директор: Армен Агабабян</p></div>
+                                <div style="text-align:right;"><p>М.П. (Печать)</p></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML += pageHtml;
+            });
+
+            document.getElementById('allInvoicesModalTitle').innerText = `📑 Все инвойсы: ${client.name} (${cOrders.length} шт.)`;
+            document.getElementById('printAllClientInvoicesModal').classList.add('active');
         };
 
     </script>
